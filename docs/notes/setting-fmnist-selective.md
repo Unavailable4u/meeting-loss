@@ -1,6 +1,6 @@
 # Setting study 2: why does the selective backward pass stop 0.8 points short on Fashion-MNIST?
 
-Status: built 2026-11-28, runs pending | Type: exploratory (D-015) | Decision: D-032 | Drift: DR-025 | Follows: E-037, F-033 (setting study 1, tag f1) | Reuses: the f1 runs of A, A2, S20 and SBT (seeds 2500 to 2509), the targets 0.885 / 0.89
+Status: run 2026-11-29 (E-038, E-039; F-035) | Type: exploratory (D-015) | Decision: D-032 | Drift: DR-025 | Follows: E-037, F-033 (setting study 1, tag f1) | Reuses: the f1 runs of A, A2, S20 and SBT (seeds 2500 to 2509), the targets 0.885 / 0.89
 
 ## Why
 In f1 the selective backward pass S20 (20% of the rows by loss, no warm-up, arm A's hyperparameters) reached the low target in 10 of 10 seeds but the high target in 1 of 10, and ended 0.8 points below A. Its "-14.3%" at the high target came from charging nine misses the whole (cheap) run, and the rule had no reach condition (E-037, interpretation 1). Two questions follow, and this follow-up tests them on the same seeds:
@@ -44,4 +44,5 @@ git add -A && git commit -m "f2 results" && git push -u origin HEAD:main
 Estimated time at the f1 speed: t19 about 1.5 hours, f2 about 1 hour.
 
 ## After the runs
-E-038 (t19), E-039 (f2), findings in `docs/FINDINGS.md`; a variant that HOLDS goes to a confirmatory run on fresh seeds before any claim in `paper/CLAIMS.md`; then the deep plain MLP with SGD (check C).
+Done: E-038 (t19), E-039 (f2), F-035. Pre-written outputs: FIXED BY S30, S50, S30w100, TS50; plateau reading UNCLEAR (R20 minus S20 = -1.01 points; the rule had no branch for R20 lower, noted in E-039 and F-035).
+To do: a variant that HOLDS goes to a confirmatory run on fresh seeds before any claim in `paper/CLAIMS.md`; then the deep plain MLP with SGD (check C).
