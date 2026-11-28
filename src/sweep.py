@@ -91,6 +91,7 @@ ARM_STEPS = {"base_b48": 8000}  # protocol horizon per sweep arm; every other ar
 # with kept 0.2 and no warm-up, the same search space, tuned once as S30 was in t10.
 SWEEP_ARMS["sb"] = ("sb", {"sb_beta": 2.0, "sb_history": 1024}, {})
 SWEEP_ARMS["selective20w0"] = ("selective", {"sel_frac": 0.2, "sel_warmup": 0, "sel_mode": "top"}, {})
+SWEEP_ARMS["selective50w0"] = ("selective", {"sel_frac": 0.5, "sel_warmup": 0, "sel_mode": "top"}, {})      # setting study 2 (D-032)
 
 # Root-cause checks (D-028, DR-019). t13: the baseline tuned IN tanh (activation fixed, lr, wd and schedule searched, 25 trials,
 # 2 selection seeds), so that tanh comparisons have a tuned tanh baseline (the G2 check of E-014 used arm A's relu-tuned lr and wd).
@@ -126,7 +127,10 @@ MN_SWEEP_ARMS = ("mn_match", "mn_fwd", "mn_noise", "mn_mh", "mn_table", "shallow
 FMNIST_SWEEP_ARMS = {"f_base": "base", "f_sb": "sb", "f_meet": "meet", "f_deepsup": "deepsup", "f_shallow": "shallow",
                      "f_mn_match": "mn_match", "f_mn_fwd": "mn_fwd", "f_mn_table": "mn_table",
                      "f_mn_match_k2": "mn_match_k2", "f_mn_match_k3": "mn_match_k3", "f_mn_fwd_k3": "mn_fwd_k3"}
-for _new, _old in FMNIST_SWEEP_ARMS.items():
+# Setting study 2 (D-032): the selective backward pass tuned on Fashion-MNIST at kept fractions 0.2 and 0.5 (tag t19). Kept apart from the
+# t17 list above, which names the arms of tag t17.
+FMNIST_SELECTIVE_ARMS = {"f_sel20": "selective20w0", "f_sel50": "selective50w0"}
+for _new, _old in {**FMNIST_SWEEP_ARMS, **FMNIST_SELECTIVE_ARMS}.items():
     _arm, _fixed, _extra = SWEEP_ARMS[_old]
     SWEEP_ARMS[_new] = (_arm, {**_fixed, "dataset": "fmnist"}, _extra)
 

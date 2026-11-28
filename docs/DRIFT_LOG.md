@@ -202,3 +202,10 @@ Every time the work moves away from what the plan, hypotheses, or paper say, rec
 - Docs updated: [ ] PLAN  [ ] HYPOTHESES  [ ] METHOD  [ ] FINDINGS (no result yet)  [ ] LITERATURE  [ ] RISKS  [ ] CLAIMS (nothing changes before the result)  [ ] PAPER_DRAFT  [ ] FIGURES  [x] DECISIONS (D-031)  [x] notes (`setting-fmnist.md`)  [x] scripts/README.md  [x] CLAUDE.md (test count)
 - Experiments invalidated or needing rerun: none. For `dataset` unset or `mnist` every code path is the old one (tests; `scripts/verify_regression.py` PASSed bit-identical after DR-023 and should be run once more on real MNIST after this entry; if the log name `results/raw/<date>_verify-regression-t1_base_s0.jsonl` already exists, use `--new-log` on it only when it was written after this change, otherwise move the old file to `results/raw/invalid/` first).
 
+## DR-025: Additions to `src/sweep.py` for setting study 2: sweep arms `selective50w0`, `f_sel20`, `f_sel50`
+- Date: 2026-11-28
+- Trigger: change under `src/` after the locks of `prereg-v3`; the same procedure as DR-024
+- What changed: before: the sweep arms had `selective20w0` and the `f_*` arms of D-031. After: `SWEEP_ARMS["selective50w0"]` (selective, kept fraction 0.5, no warm-up, top rows) and `f_sel20`, `f_sel50` (= `selective20w0`, `selective50w0` plus `dataset: fmnist`; `FMNIST_SELECTIVE_ARMS`, kept apart from `FMNIST_SWEEP_ARMS`, the list of tag t17). No other file under `src/` changed; `exploratory/` and `scripts/` carry the rest (tag f2).
+- Decision recorded: D-032
+- Docs updated: [ ] PLAN  [ ] HYPOTHESES  [ ] METHOD  [ ] FINDINGS (no result yet)  [ ] LITERATURE  [ ] RISKS  [ ] CLAIMS (nothing changes before the result)  [ ] PAPER_DRAFT  [ ] FIGURES  [x] DECISIONS (D-032)  [x] notes (`setting-fmnist-selective.md`)  [x] scripts/README.md  [x] CLAUDE.md (test count)
+- Experiments invalidated or needing rerun: none. Existing arms are untouched (the dictionary only gains keys; test `test_f2_sweep_arms_are_the_selective_arms_on_fmnist` checks the old arms). A regression check (`scripts/verify_regression.py`) is optional here: no code path of training changed.

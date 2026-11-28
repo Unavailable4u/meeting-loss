@@ -1,6 +1,6 @@
 """Setting study (docs/notes/setting-fmnist.md, D-031, DR-024). Exploratory (D-015). Nothing here is a method claim.
 
-Registered tag: f1 (exploratory/setting.py TAGS): Fashion-MNIST, groups A, A2, S, S20, SBT, D, B, M1m, M1f, M1t, M2m, M3m, M3f on seeds
+Registered tags: f1 and f2 (exploratory/setting.py TAGS; f2 = setting study 2, the selective-arm follow-up on the same seeds, compared with the f1 runs): Fashion-MNIST, groups A, A2, S, S20, SBT, D, B, M1m, M1f, M1t, M2m, M3m, M3f on seeds
 2500-2509, each at the tuned config of the tuning tags t17 (every arm) and t18 (second tuning of A).
 
 Order (full commands in the note):
@@ -88,9 +88,41 @@ def write_csv(scores, res, targets, path):
     print(f"wrote {path}")
 
 
-def analyze(tag, out_dir, specs):
+def write_csv_f2(scores, res, targets, path):
+    rows = []
+    for name, q in res["variants"].items():
+        g = scores[name]
+        r = dict(group=name, n=len(g["seeds"]), mean_final_acc=float(np.mean(g["final"])), verdict=q["verdict"],
+                 acc_vs_A_pts=q["acc_vs_a"][0], acc_lo=q["acc_vs_a"][1], acc_hi=q["acc_vs_a"][2])
+        for t in targets:
+            r[f"n_reached_{t}"] = q["reached"][t]
+            r[f"mean_flops_{t}"] = float(np.mean(g["flops"][t]))
+            r[f"mean_steps_{t}"] = float(np.mean(g["steps"][t]))
+            r[f"flops_change_vs_A_{t}"], r[f"lo_vs_A_{t}"], r[f"hi_vs_A_{t}"] = q["change"][t]
+        rows.append(r)
+    path = pathlib.Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fields = list(dict.fromkeys(k for r in rows for k in r))
+    with open(path, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=fields, lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+    print(f"wrote {path}")
+
+
+def analyze(tag, out_dir, specs, refs_dir=None):
     targets = st.targets_of(tag)
     scores = {s["name"]: st.load_group(out_dir, tag, s) for s in specs}
+    refs_from = st.tag_spec(tag).get("refs_from")
+    if refs_from:                                   # f2: the references are the f1 runs (same seeds)
+        refs_dir = refs_dir or pathlib.Path("results/raw/setting") / refs_from
+        ref_specs = {s["name"]: s for s in st.group_specs(refs_from)}
+        for n in st.F2_REFS:
+            scores[n] = st.load_group(refs_dir, refs_from, {**ref_specs[n], "seeds": specs[0]["seeds"]})
+        res = st.analyze_f2(scores, targets)
+        print("\n" + st.report_f2(scores, res, tag))
+        write_csv_f2(scores, res, targets, f"results/processed/setting_{tag}.csv")
+        return
     res = st.analyze(scores, targets)
     print("\n" + st.report(scores, res, tag))
     write_csv(scores, res, targets, f"results/processed/setting_{tag}.csv")
@@ -98,7 +130,7 @@ def analyze(tag, out_dir, specs):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--tag", required=True, help="f1")
+    ap.add_argument("--tag", required=True, help="f1 (13 groups) or f2 (the selective-arm follow-up; needs the f1 runs)")
     ap.add_argument("--seeds", nargs="+", type=int, default=None, help="only with --smoke")
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--threads", type=int, default=1)
@@ -114,7 +146,7 @@ def main():
 
     if args.tag not in st.TAGS and not args.tag.startswith("smoke"):
         sys.exit(f"unknown tag {args.tag!r}: register it in exploratory/setting.py TAGS and in docs/notes first")
-    tag = args.tag if args.tag in st.TAGS else "f1"
+    tag = args.tag if args.tag in st.TAGS else ("f2" if "f2" in args.tag else "f1")
     default_out = pathlib.Path("results/raw/setting") / args.tag
     out_dir = pathlib.Path(args.out_dir) if args.out_dir else default_out
     if args.smoke:

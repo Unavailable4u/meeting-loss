@@ -18,6 +18,17 @@ RULES
     INCONCLUSIVE. Against SBT no shift is applied (as H10).
   Study 1b: the group verdicts and the readings of exploratory/meetnet.py (EXCELS, ..., against A and against S, at the dataset's targets).
   A group that reaches the low target in fewer than 5 of 10 seeds is reported as FAILS TO REACH whatever else the rule says.
+
+Tag f2 (setting study 2, docs/notes/setting-fmnist-selective.md, D-032): why does S20 plateau 0.8 points below A on Fashion-MNIST (F-033)? Seven variants on
+the SAME seeds as f1 (2500-2509), compared with the f1 runs of A, A2, S20 and SBT (paired):
+  S30, S50          kept fraction 0.3 and 0.5, no warm-up, A's hyperparameters       S20w100, S30w100   warm-up of 100 full-backward steps (as in E-010)
+  R20               20% of the rows at RANDOM, no warm-up (the control: fewer rows, no selection by loss)
+  TS20, TS50        S at kept fraction 0.2 / 0.5, no warm-up, tuned on the dataset (tag t19: 25 trials x 2 seeds, selection target = high target)
+  Rules: each variant against A by the margin rule above WITH one addition, because of the flaw found in E-037: the positive verdict (HOLDS) also needs
+  at least 8 of 10 seeds to reach BOTH targets, otherwise INCONCLUSIVE. FIXED BY <variants> if at least one variant HOLDS, else NOT FIXED (a HOLDS among
+  seven comparisons is a candidate for a confirmatory run, never a claim). Plateau reading (R20 against S20, mean final accuracy, 95% interval):
+  LOSS SELECTION LOWERS THE PLATEAU if R20 is at least 0.3 points higher with the interval above 0; FEWER ROWS, NOT SELECTION if the interval lies inside
+  +-0.3 points; else UNCLEAR. Final accuracy against A is reported for every variant (points, 95% interval), never deciding.
 """
 import copy
 import pathlib
@@ -31,10 +42,13 @@ from src.sweep import margin_verdict, paired_pct_change, shift_value
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 MARGIN = 15.0
+REACH_OK = 0.8
+PLATEAU_PTS = 0.3
 SHIFT_RULE = "max_gain"
 SELECTIVE = dict(arm="selective", sel_frac=0.2, sel_warmup=0, sel_mode="top")
-# tag -> dataset, seeds, tuning tags (t_main: every arm; t_second: second tuning of A)
-TAGS = {"f1": dict(dataset="fmnist", seeds=tuple(range(2500, 2510)), t_main="t17", t_second="t18")}
+# tag -> dataset, seeds, tuning tags (t_main: every arm; t_second: second tuning of A; t_extra: tuned selective arms of f2)
+TAGS = {"f1": dict(dataset="fmnist", seeds=tuple(range(2500, 2510)), t_main="t17", t_second="t18"),
+        "f2": dict(dataset="fmnist", seeds=tuple(range(2500, 2510)), t_main="t17", t_second="t18", t_extra="t19", refs_from="f1")}
 # group -> (kind, sweep arm of the tuning tag, role)
 GROUPS = {
     "A": ("tuned", "f_base", "reference"), "A2": ("tuned2", "f_base", "reference"), "S": ("tuned", "f_shallow", "reference"),
@@ -44,6 +58,23 @@ GROUPS = {
     "M2m": ("tuned", "f_mn_match_k2", "test"), "M3m": ("tuned", "f_mn_match_k3", "test"), "M3f": ("tuned", "f_mn_fwd_k3", "test"),
 }
 MN_GROUPS = ("M1m", "M1f", "M1t", "M2m", "M3m", "M3f")
+# f2: group -> (kind, sweep arm, role, config updates); `derived` = arm A's tuned config with the updates, `tuned3` = tag t_extra
+_SEL = lambda frac, warm, mode="top": dict(arm="selective", sel_frac=frac, sel_warmup=warm, sel_mode=mode)
+GROUPS_F2 = {
+    "S30": ("derived", "f_base", "test", _SEL(0.3, 0)), "S50": ("derived", "f_base", "test", _SEL(0.5, 0)),
+    "S20w100": ("derived", "f_base", "test", _SEL(0.2, 100)), "S30w100": ("derived", "f_base", "test", _SEL(0.3, 100)),
+    "R20": ("derived", "f_base", "control", _SEL(0.2, 0, "random")),
+    "TS20": ("tuned3", "f_sel20", "test", {}), "TS50": ("tuned3", "f_sel50", "test", {}),
+}
+F2_REFS = ("A", "A2", "S20", "SBT")          # read from the f1 runs (same seeds)
+F2_VARIANTS = tuple(GROUPS_F2)
+
+
+def groups_of(tag):
+    """name -> (kind, sweep arm, role, updates) of a plan."""
+    if tag_spec(tag).get("t_extra"):
+        return GROUPS_F2
+    return {n: (k, a, r, SELECTIVE if k == "derived" else {}) for n, (k, a, r) in GROUPS.items()}
 
 
 def tag_spec(tag):
@@ -60,8 +91,8 @@ def config_path(tag, name):
 
 
 def tuned_path(tag, name):
-    kind, arm, _ = GROUPS[name]
-    t = tag_spec(tag)["t_second" if kind == "tuned2" else "t_main"]
+    kind, arm, _, _ = groups_of(tag)[name]
+    t = tag_spec(tag)[{"tuned2": "t_second", "tuned3": "t_extra"}.get(kind, "t_main")]
     return f"configs/tuned/{t}_{arm}_two.yaml"
 
 
@@ -75,18 +106,19 @@ def _load_yaml(rel):
 
 def group_specs(tag="f1", seeds=None):
     seeds = tuple(seeds) if seeds is not None else tag_spec(tag)["seeds"]
-    return [dict(name=n, seeds=seeds, role=r) for n, (_, _, r) in GROUPS.items()]
+    return [dict(name=n, seeds=seeds, role=g[2]) for n, g in groups_of(tag).items()]
 
 
 def build_config(spec, tag="f1"):
     """Derived config: the tuned config of the group (S20: arm A's with the selective keys), stage renamed, dataset checked."""
-    name, kind = spec["name"], GROUPS[spec["name"]][0]
+    name = spec["name"]
+    kind, _, _, updates = groups_of(tag)[name]
     cfg = copy.deepcopy(_load_yaml(tuned_path(tag, name)))
     if cfg.get("dataset") != tag_spec(tag)["dataset"]:
         raise ValueError(f"group {name}: the tuned config is for dataset {cfg.get('dataset')!r}, expected {tag_spec(tag)['dataset']!r}")
     if kind == "derived":
-        cfg.update(SELECTIVE)
-    if name in MN_GROUPS:
+        cfg.update(updates)
+    if name in MN_GROUPS and not tag_spec(tag).get("t_extra"):
         want = {"M1": 1, "M2": 2, "M3": 3}[name[:2]]
         if cfg.get("mn_k", 1) != want:
             raise ValueError(f"group {name}: tuned config has mn_k {cfg.get('mn_k')}, expected {want}")
@@ -107,15 +139,17 @@ _POS = {"S20": "HOLDS", "D": "HELPS", "B": "HELPS"}
 _NEG = {"S20": "DOES NOT HOLD", "D": "NO HELP", "B": "NO HELP"}
 
 
-def decide_margin(name, change, shift=None, margin=MARGIN, targets=None):
+def decide_margin(name, change, shift=None, margin=MARGIN, targets=None, reached=None, n=10):
     """Margin rule of D-019 for S20, D or B against A: change[t] = (point, lo, hi) FLOPs change; shift[t] = the re-tuning shift of A (or
     None). Both targets must agree."""
     targets = targets or tuple(change)
     v = [margin_verdict(*change[t], margin=margin, shift=None if shift is None else shift[t]) for t in targets]
     if all(x == "supported" for x in v):
-        return _POS[name]
+        if reached is not None and any(reached[t] < REACH_OK * n for t in targets):
+            return "INCONCLUSIVE"                       # f2: a gain needs most seeds to reach both targets (the flaw of E-037)
+        return _POS.get(name, "HOLDS")
     if all(x == "refuted" for x in v):
-        return _NEG[name]
+        return _NEG.get(name, "DOES NOT HOLD")
     return "INCONCLUSIVE"
 
 
@@ -156,4 +190,55 @@ def report(scores, res, tag="f1"):
     lines.append("")
     lines.append(mn.report({"A": scores["A"], "S": scores["S"], **{n: scores[n] for n in res["mn"]["groups"]}}, res["mn"], targets,
                            title="Study 1b groups (FLOPs change against A and against S)"))
+    return "\n".join(lines)
+
+
+# ------------------------------------------------------------------ setting study 2 (f2)
+def acc_diff(a, b, n_boot=10000, seed=0):
+    """Mean of b minus mean of a in points, 95% percentile interval (runs resampled independently)."""
+    rng = np.random.default_rng(seed)
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    d = [b[rng.integers(0, len(b), len(b))].mean() - a[rng.integers(0, len(a), len(a))].mean() for _ in range(n_boot)]
+    return 100 * (b.mean() - a.mean()), 100 * float(np.quantile(d, 0.025)), 100 * float(np.quantile(d, 0.975))
+
+
+def analyze_f2(scores, targets, n_boot=10000):
+    """scores holds the f2 variants and the f1 references A, A2, S20, SBT (same seeds). Margin verdicts with the reach condition, the plateau
+    reading, final accuracies against A."""
+    res = {"targets": targets, "variants": {}}
+    a2 = mn.change(scores["A"], scores["A2"], n_boot=n_boot, targets=targets)
+    shift = {t: shift_value([a2[t][0]], SHIFT_RULE) for t in targets}
+    res["shift"], res["a2_vs_a"] = shift, a2
+    names = ("S20",) + tuple(n for n in F2_VARIANTS if n in scores)
+    for name in names:
+        g = scores[name]
+        ch = mn.change(scores["A"], g, n_boot=n_boot, targets=targets)
+        reached = {t: int(sum(g["reached"][t])) for t in targets}
+        res["variants"][name] = dict(change=ch, reached=reached, acc_vs_a=acc_diff(scores["A"]["final"], g["final"], n_boot),
+                                     verdict=decide_margin("S", ch, shift, targets=targets, reached=reached, n=len(g["seeds"])))
+    holds = [n for n, q in res["variants"].items() if q["verdict"] == "HOLDS" and n != "S20"]
+    res["fixed"] = f"FIXED BY {', '.join(holds)}" if holds else "NOT FIXED"
+    if "R20" in scores:
+        d = acc_diff(scores["S20"]["final"], scores["R20"]["final"], n_boot)
+        res["plateau"] = dict(r20_minus_s20=d, verdict="LOSS SELECTION LOWERS THE PLATEAU" if d[0] >= PLATEAU_PTS and d[1] > 0
+                              else "FEWER ROWS, NOT SELECTION" if d[1] > -PLATEAU_PTS and d[2] < PLATEAU_PTS else "UNCLEAR")
+    return res
+
+
+def report_f2(scores, res, tag="f2"):
+    targets = res["targets"]
+    f = lambda c: f"{c[0]:+6.1f}% [{c[1]:+.0f},{c[2]:+.0f}]"
+    lines = [f"Setting study 2, tag {tag} (Fashion-MNIST; targets {targets[0]} / {targets[1]}; seeds paired with f1; FLOPs to target, misses charged the full run)",
+             f"{'group':8s} {'reach lo/hi':>11s} {'final acc':>9s} {'vs A (pts)':>22s}  {'FLOPs vs A lo':>16s} {'hi':>16s}  verdict"]
+    lines.append("Re-tuning shift of A (A2 against A, max_gain): " + ", ".join(f"{t}: {res['shift'][t]:.1f}%" for t in targets))
+    for n, q in res["variants"].items():
+        g = scores[n]
+        a = q["acc_vs_a"]
+        lines.append(f"{n:8s} {q['reached'][targets[0]]}/{len(g['seeds'])} {q['reached'][targets[1]]}/{len(g['seeds'])}   {np.mean(g['final']):9.4f} "
+                     f"{a[0]:+6.2f} [{a[1]:+.2f},{a[2]:+.2f}]  {f(q['change'][targets[0]]):>16s} {f(q['change'][targets[1]]):>16s}  {q['verdict']}")
+    lines.append("")
+    lines.append(res["fixed"])
+    if "plateau" in res:
+        d = res["plateau"]["r20_minus_s20"]
+        lines.append(f"plateau: R20 minus S20 {d[0]:+.2f} points [{d[1]:+.2f}, {d[2]:+.2f}] -> {res['plateau']['verdict']}")
     return "\n".join(lines)

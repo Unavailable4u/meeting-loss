@@ -345,3 +345,11 @@ Newest decisions are added at the bottom. Never delete an entry: mark it `supers
 - Consequences: `src/` grows by a registry and a pass-through key (DR-024); MNIST runs are unchanged (test). A confirmatory rerun after this change needs a lock refresh as after DR-016. Nothing in `paper/CLAIMS.md` changes before results exist.
 - Evidence: `tests/test_setting.py` (18 tests), full suite 408 passed; probe, sweep, selection and the comparison runner smoke-run on synthetic data; real-data runs pending.
 
+## D-032: Setting study 2: a follow-up on the selective backward pass on Fashion-MNIST (kept fraction, warm-up, tuning, random-row control)
+- Date: 2026-11-28
+- Status: **accepted** (the researcher chose both the follow-up on the selective arm and the deep plain MLP with SGD, "option 3"; this entry covers the follow-up, built first); exploratory (D-015)
+- Context: in f1 (E-037, F-033) S20 reached 0.885 in 10 of 10 seeds but 0.89 in 1 of 10 and plateaued 0.8 points below A; its FLOPs gain at the high target was an artifact of charging misses, and the pre-written rule had no reach condition.
+- Decision: run `f2` (7 groups, seeds 2500 to 2509, the same as f1, compared with the f1 runs of A, A2, S20 and SBT): kept fractions 0.3 and 0.5, a warm-up of 100 steps, a random-row control R20, and two tunings on the dataset (tag t19). The rules are in `docs/notes/setting-fmnist-selective.md` and `exploratory/setting.py` and were written before any run; they add a reach condition (at least 8 of 10 seeds at both targets) to the margin rule of D-019 for a positive verdict, and a plateau reading from R20 against S20.
+- Alternatives considered: a fresh seed block (rejected: the references are the f1 runs, and paired comparison needs the same seeds; a variant that HOLDS is rerun on fresh seeds anyway); changing the f1 verdicts after the fact (rejected: the rule outputs stay as written, the flaw is documented as interpretation); a confirmatory design now (rejected: seven comparisons, exploratory first, as agreed).
+- Consequences: `src/sweep.py` gains three sweep arms (DR-025); no effect on any earlier run. Nothing in `paper/CLAIMS.md` changes before results exist.
+- Evidence: `tests/test_setting.py` (23 tests), full suite 416 passed; runs pending.

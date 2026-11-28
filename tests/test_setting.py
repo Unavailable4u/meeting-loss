@@ -157,6 +157,10 @@ def fake_root(tmp_path, monkeypatch):
         cfg = sweep.build_cfg(arm, hp, 1000, t)
         cfg.update(seed=0, stage=f"final-{t}-{arm}-two")
         (tmp_path / "configs" / "tuned" / f"{t}_{arm}_two.yaml").write_text(yaml.safe_dump(cfg))
+    for arm in sweep.FMNIST_SELECTIVE_ARMS:                          # tag t19 (setting study 2)
+        cfg = sweep.build_cfg(arm, dict(lr=1e-3, wd=1e-4, act="relu", lr_schedule="cosine"), 1000, "t19")
+        cfg.update(seed=0, stage=f"final-t19-{arm}-two")
+        (tmp_path / "configs" / "tuned" / f"t19_{arm}_two.yaml").write_text(yaml.safe_dump(cfg))
     monkeypatch.setattr(st, "ROOT", tmp_path)
     return tmp_path
 
@@ -319,3 +323,109 @@ def test_runner_end_to_end_on_a_tiny_run(fake_root, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     rs.write_csv(sc, res, tg, tmp_path / "t.csv")
     assert (tmp_path / "t.csv").read_text().startswith("group,")
+
+
+# ------------------------------------------------------------------ setting study 2 (f2, D-032)
+def test_f2_plan_and_configs(fake_root):
+    specs = st.group_specs("f2")
+    assert [s["name"] for s in specs] == ["S30", "S50", "S20w100", "S30w100", "R20", "TS20", "TS50"] and len(specs) * 10 == 70
+    assert {s["seeds"] for s in specs} == {tuple(range(2500, 2510))} and st.tag_spec("f2")["seeds"] == st.tag_spec("f1")["seeds"]
+    c = {s["name"]: st.build_config(s, "f2") for s in specs}
+    assert all(v["arm"] == "selective" and v["dataset"] == "fmnist" for v in c.values())
+    assert (c["S30"]["sel_frac"], c["S30"]["sel_warmup"], c["S30"]["sel_mode"]) == (0.3, 0, "top")
+    assert (c["S20w100"]["sel_frac"], c["S20w100"]["sel_warmup"]) == (0.2, 100)
+    assert (c["R20"]["sel_frac"], c["R20"]["sel_mode"]) == (0.2, "random")
+    assert (c["TS20"]["sel_frac"], c["TS50"]["sel_frac"]) == (0.2, 0.5) and c["TS20"]["sel_warmup"] == 0
+    assert c["TS20"]["stage"] == "set-f2-TS20" and st.config_path("f2", "R20").name == "f2_R20.yaml"
+    # the derived groups carry arm A's hyperparameters, the tuned ones come from t19
+    a = st.build_config({"name": "A", "seeds": (1,)}, "f1")
+    for k in ("lr", "wd", "act"):
+        assert c["S30"][k] == a[k] == c["R20"][k]
+    assert st.tuned_path("f2", "TS50") == "configs/tuned/t19_f_sel50_two.yaml"
+    assert st.tuned_path("f2", "S30") == "configs/tuned/t17_f_base_two.yaml"
+    # f1 is unchanged by the f2 plan
+    assert len(st.group_specs("f1")) == 13 and st.build_config({"name": "S20", "seeds": (1,)}, "f1")["sel_mode"] == "top"
+
+
+def test_f2_sweep_arms_are_the_selective_arms_on_fmnist():
+    for new, old in sweep.FMNIST_SELECTIVE_ARMS.items():
+        arm, fixed, extra = sweep.SWEEP_ARMS[new]
+        o_arm, o_fixed, o_extra = sweep.SWEEP_ARMS[old]
+        assert (arm, extra) == (o_arm, o_extra) and fixed == {**o_fixed, "dataset": "fmnist"} and sweep.arm_dataset(new) == "fmnist"
+    assert sweep.SWEEP_ARMS["f_sel20"][1]["sel_frac"] == 0.2 and sweep.SWEEP_ARMS["f_sel50"][1]["sel_frac"] == 0.5
+    assert sweep.SWEEP_ARMS["selective20w0"][1]["sel_frac"] == 0.2 and sweep.arm_dataset("selective20w0") == "mnist"      # unchanged
+    assert "f_sel20" not in sweep.FMNIST_SWEEP_ARMS                                                  # the t17 list is unchanged
+    assert sweep.expected_steps(list(sweep.FMNIST_SELECTIVE_ARMS)) == 3000
+
+
+def test_f2_reach_condition_in_the_margin_rule():
+    good = _ch(-40, -50, -30)
+    ok = {0.88: 10, 0.885: 8}
+    assert st.decide_margin("S30", good, None, reached=ok) == "HOLDS"
+    assert st.decide_margin("S30", good, None, reached={0.88: 10, 0.885: 7}) == "INCONCLUSIVE"       # a gain bought with misses is not a gain
+    assert st.decide_margin("S30", good, None, reached={0.88: 1, 0.885: 1}) == "INCONCLUSIVE"
+    assert st.decide_margin("S30", _ch(+30, +20, +45), None, reached={0.88: 1, 0.885: 1}) == "DOES NOT HOLD"   # the reach condition guards the gain only
+    assert st.decide_margin("S20", good, None) == "HOLDS"                                            # f1 call signature unchanged
+
+
+def _f2_scores(rng, tg, means, reach=None, acc=None):
+    reach = reach or {}
+    acc = acc or {}
+    out = {}
+    for n, m in means.items():
+        g = _score(rng, m, tg, acc=acc.get(n, 0.89))
+        k = reach.get(n, 10)
+        for t in tg:
+            g["reached"][t] = [i < k for i in range(10)]
+        g["final"] = [acc.get(n, 0.89) + 0.001 * rng.normal() for _ in range(10)]
+        out[n] = g
+    return out
+
+
+def test_f2_analysis_fixed_not_fixed_and_plateau_reading():
+    import numpy as np
+    rng = np.random.default_rng(1)
+    tg = (0.88, 0.885)
+    base = dict(A=100, A2=98, S20=40, SBT=120, S30=40, S50=70, S20w100=45, S30w100=45, R20=40, TS20=40, TS50=70)
+    # S20 and R20 reach little and lose accuracy, S30 reaches everything and is faster: FIXED BY S30 (and R20 stays INCONCLUSIVE)
+    sc = _f2_scores(rng, tg, base, reach={"S20": 1, "R20": 2, "S20w100": 3, "S30w100": 3, "TS20": 4},
+                    acc={"A": 0.895, "A2": 0.895, "S20": 0.887, "R20": 0.887, "S30": 0.895, "SBT": 0.9})
+    res = st.analyze_f2(sc, tg, n_boot=300)
+    v = {n: q["verdict"] for n, q in res["variants"].items()}
+    assert v["S20"] == "INCONCLUSIVE" and v["R20"] == "INCONCLUSIVE" and v["S30"] == "HOLDS"             # the flaw of E-037, closed
+    assert res["fixed"].startswith("FIXED BY") and "S30" in res["fixed"] and "R20" not in res["fixed"] and "S20" not in res["fixed"].replace("S20w", "")
+    assert res["plateau"]["verdict"] == "FEWER ROWS, NOT SELECTION"                                     # R20 and S20 end at the same accuracy
+    # nothing helps when every variant is as slow as A and reaches everything
+    sc2 = _f2_scores(rng, tg, {k: 100 for k in base}, acc={"R20": 0.895, "S20": 0.887})
+    res2 = st.analyze_f2(sc2, tg, n_boot=300)
+    assert res2["fixed"] == "NOT FIXED" and res2["plateau"]["verdict"] == "LOSS SELECTION LOWERS THE PLATEAU"
+    sc3 = _f2_scores(rng, tg, {k: 100 for k in base}, acc={"R20": 0.8895, "S20": 0.887})        # +0.25 points: neither rule fires
+    assert st.analyze_f2(sc3, tg, n_boot=300)["plateau"]["verdict"] == "UNCLEAR"
+    text = st.report_f2(sc, res, "f2")
+    assert "FIXED BY" in text and "plateau: R20 minus S20" in text and "S30" in text and "tag f2" in text
+
+
+def test_f2_runner_end_to_end_on_a_tiny_run(fake_root, tmp_path, monkeypatch):
+    """The f1 references (A, A2, S20, SBT) and the 7 f2 groups, 2 seeds, a few steps: the analysis reads the references from the f1 directory."""
+    import src.data as data
+    rs = load_script("run_setting")
+    monkeypatch.setattr(rs.st, "ROOT", fake_root)
+    monkeypatch.setattr(data, "get_data", lambda batch_size, seed, **kw: _loaders())
+    from src.final import run_final_job
+    runner = lambda cfg, dev: run({**cfg, "max_steps": 100, "eval_every": 10, "batch_size": 32, "sb_history": 64, "sb_prime_steps": 10}, dev)
+    seeds = (1, 2)
+    f1_specs = [s for s in st.group_specs("f1", seeds=seeds) if s["name"] in st.F2_REFS]
+    rs.ensure_configs("f1", f1_specs, write=True)
+    out1, out2 = tmp_path / "f1", tmp_path / "f2"
+    for job in rs.make_jobs("f1", f1_specs, out1):
+        assert run_final_job(job, "cpu", runner=runner) == "done"
+    specs = st.group_specs("f2", seeds=seeds)
+    rs.ensure_configs("f2", specs, write=True)
+    jobs = rs.make_jobs("f2", specs, out2)
+    assert len(jobs) == 14 and jobs[0].group == "S30"
+    for job in jobs:
+        assert run_final_job(job, "cpu", runner=runner) == "done"
+    monkeypatch.chdir(tmp_path)
+    rs.analyze("f2", out2, specs, refs_dir=out1)
+    csv_text = (tmp_path / "results" / "processed" / "setting_f2.csv").read_text()
+    assert csv_text.startswith("group,") and "R20" in csv_text and "S20," in csv_text
