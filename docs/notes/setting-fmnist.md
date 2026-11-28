@@ -1,6 +1,6 @@
 # Setting study 1: the three method families on Fashion-MNIST (same MLP)
 
-Status: planned, not run | Type: exploratory (D-015), then lock the winners | Decision: D-031 | Drift: DR-024 | Follows: E-027 (Study 2 on MNIST), E-035 (Study 1b), E-008 (Study 1)
+Status: run 2026-11-28 (E-036, E-037; F-033, F-034) | Type: exploratory (D-015), then lock the winners | Decision: D-031 | Drift: DR-024 | Follows: E-027 (Study 2 on MNIST), E-035 (Study 1b), E-008 (Study 1)
 
 ## Why
 Every result so far is MNIST with one MLP, and on MNIST a single hidden layer is already enough (E-035: the shallow network equals the 4-layer one), so a method that moves cost around has little to win. The paper lists a second setting as a planned check (C-24, C-20). The researcher chose to extend everything, one setting at a time: Fashion-MNIST with the same MLP first, then the deep plain MLP with SGD (check C), CIFAR-10 on flattened pixels and CIFAR-10 with a small CNN (each its own later patch and note). Exploratory first; the comparisons that look real are locked (new tag) afterwards.
