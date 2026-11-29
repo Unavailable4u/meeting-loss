@@ -29,6 +29,22 @@ the SAME seeds as f1 (2500-2509), compared with the f1 runs of A, A2, S20 and SB
   seven comparisons is a candidate for a confirmatory run, never a claim). Plateau reading (R20 against S20, mean final accuracy, 95% interval):
   LOSS SELECTION LOWERS THE PLATEAU if R20 is at least 0.3 points higher with the interval above 0; FEWER ROWS, NOT SELECTION if the interval lies inside
   +-0.3 points; else UNCLEAR. Final accuracy against A is reported for every variant (points, 95% interval), never deciding.
+
+Tag g1 (setting study 3, docs/notes/setting-cifar-mlp.md, D-035): CIFAR-10 on flattened pixels (3,072 inputs, the same 4-layer MLP, AdamW, 3,000 steps,
+45,000 / 5,000 split), seeds 2900-2909 (paired), every arm tuned on the dataset (t22: 25 trials x 2 seeds, selection target = the dataset's high target;
+t23: a second tuning of A). Targets from the probe (`scripts/probe_dataset.py --dataset cifar10`, committed before any other run). Groups:
+  references  A (base tuned), A2 (t23), S (shallow tuned)
+  Study 2     S30, S50 = selective backward pass at kept fraction 0.3 / 0.5, no warm-up, A's hyperparameters; TS30 = the same at 0.3 tuned (t22);
+              SBT = Selective-Backprop tuned
+  Study 1     D (meeting loss, tuned), B (deep supervision, tuned)
+  Study 1b    M1m, M1f (the meeting network at the equal-cost node k = 1, matching / forward readout, tuned)
+  Rules (fixed before any run on the dataset): S30, S50, TS30, D, B against A by the margin rule above (margin 15%, interval excludes 0, gain above the
+  re-tuning shift of A, both targets agree) WITH the reach condition of f2: a positive verdict needs at least 8 of 10 seeds to reach BOTH targets, else
+  INCONCLUSIVE; a group that reaches the low target in fewer than 5 of 10 seeds is FAILS TO REACH; if A itself does, the whole comparison is VOID.
+  Labels: selective groups HOLDS / DOES NOT HOLD / INCONCLUSIVE, D and B HELPS / NO HELP / INCONCLUSIVE. The primary selective group is S30 (the fraction
+  confirmed on Fashion-MNIST, F-036); S30 is also compared with SBT (no shift, as H10). Study 1b: the group verdicts of exploratory/meetnet.py against A
+  and against S. Final accuracy against A (points, 95% interval) is reported for every group, never deciding. Seven or more comparisons are made, so a
+  single HOLDS is a candidate for a confirmatory run, never a claim.
 """
 import copy
 import pathlib
@@ -48,7 +64,10 @@ SHIFT_RULE = "max_gain"
 SELECTIVE = dict(arm="selective", sel_frac=0.2, sel_warmup=0, sel_mode="top")
 # tag -> dataset, seeds, tuning tags (t_main: every arm; t_second: second tuning of A; t_extra: tuned selective arms of f2)
 TAGS = {"f1": dict(dataset="fmnist", seeds=tuple(range(2500, 2510)), t_main="t17", t_second="t18"),
-        "f2": dict(dataset="fmnist", seeds=tuple(range(2500, 2510)), t_main="t17", t_second="t18", t_extra="t19", refs_from="f1")}
+        "f2": dict(dataset="fmnist", seeds=tuple(range(2500, 2510)), t_main="t17", t_second="t18", t_extra="t19", refs_from="f1"),
+        # g1: reach = the reach condition and the FAILS TO REACH / VOID rules apply to every comparison; margin = the groups compared with A by the margin rule
+        "g1": dict(dataset="cifar10", seeds=tuple(range(2900, 2910)), t_main="t22", t_second="t23", groups="g1", reach=True, primary="S30",
+                   margin=("S30", "S50", "TS30", "D", "B"))}
 # group -> (kind, sweep arm of the tuning tag, role)
 GROUPS = {
     "A": ("tuned", "f_base", "reference"), "A2": ("tuned2", "f_base", "reference"), "S": ("tuned", "f_shallow", "reference"),
@@ -66,12 +85,21 @@ GROUPS_F2 = {
     "R20": ("derived", "f_base", "control", _SEL(0.2, 0, "random")),
     "TS20": ("tuned3", "f_sel20", "test", {}), "TS50": ("tuned3", "f_sel50", "test", {}),
 }
+GROUPS_G1 = {
+    "A": ("tuned", "g_base", "reference", {}), "A2": ("tuned2", "g_base", "reference", {}), "S": ("tuned", "g_shallow", "reference", {}),
+    "S30": ("derived", "g_base", "test", _SEL(0.3, 0)), "S50": ("derived", "g_base", "test", _SEL(0.5, 0)),
+    "TS30": ("tuned", "g_sel30", "test", {}), "SBT": ("tuned", "g_sb", "test", {}),
+    "D": ("tuned", "g_meet", "test", {}), "B": ("tuned", "g_deepsup", "test", {}),
+    "M1m": ("tuned", "g_mn_match", "test", {}), "M1f": ("tuned", "g_mn_fwd", "test", {}),
+}
 F2_REFS = ("A", "A2", "S20", "SBT")          # read from the f1 runs (same seeds)
 F2_VARIANTS = tuple(GROUPS_F2)
 
 
 def groups_of(tag):
     """name -> (kind, sweep arm, role, updates) of a plan."""
+    if tag_spec(tag).get("groups") == "g1":
+        return GROUPS_G1
     if tag_spec(tag).get("t_extra"):
         return GROUPS_F2
     return {n: (k, a, r, SELECTIVE if k == "derived" else {}) for n, (k, a, r) in GROUPS.items()}
@@ -135,8 +163,8 @@ def load_group(out_dir, tag, spec):
 
 
 # ------------------------------------------------------------------ rules
-_POS = {"S20": "HOLDS", "D": "HELPS", "B": "HELPS"}
-_NEG = {"S20": "DOES NOT HOLD", "D": "NO HELP", "B": "NO HELP"}
+_POS = {"D": "HELPS", "B": "HELPS"}           # every other name (S20, S30, S50, TS30, ...) is a selective group: HOLDS / DOES NOT HOLD
+_NEG = {"D": "NO HELP", "B": "NO HELP"}
 
 
 def decide_margin(name, change, shift=None, margin=MARGIN, targets=None, reached=None, n=10):
@@ -153,19 +181,35 @@ def decide_margin(name, change, shift=None, margin=MARGIN, targets=None, reached
     return "INCONCLUSIVE"
 
 
-def analyze(scores, targets, n_boot=10000):
-    """Everything the report needs: shift of A, margin verdicts of S20, D and B, the Study 1b group verdicts and readings."""
-    res = {"targets": targets, "margin": {}, "mn": None}
+def analyze(scores, targets, n_boot=10000, tag="f1"):
+    """Everything the report needs: shift of A, margin verdicts of the selective groups, D and B, the Study 1b group verdicts and readings.
+    Tags with `reach` (g1) add the reach condition, FAILS TO REACH, VOID and the accuracy against A."""
+    spec = tag_spec(tag)
+    names, primary, strict = spec.get("margin", ("S20", "D", "B")), spec.get("primary", "S20"), spec.get("reach", False)
+    res = {"targets": targets, "margin": {}, "mn": None, "primary": primary}
+    n_a = len(scores["A"]["seeds"])
+    res["void"] = bool(strict and sum(scores["A"]["reached"][targets[0]]) < 0.5 * n_a)
     a2 = mn.change(scores["A"], scores["A2"], n_boot=n_boot, targets=targets)
     shift = {t: shift_value([a2[t][0]], SHIFT_RULE) for t in targets}
     res["shift"], res["a2_vs_a"] = shift, a2
-    for name in ("S20", "D", "B"):
-        ch = mn.change(scores["A"], scores[name], n_boot=n_boot, targets=targets)
-        res["margin"][name] = dict(change=ch, verdict=decide_margin(name, ch, shift, targets=targets),
-                                   reached={t: int(sum(scores[name]["reached"][t])) for t in targets})
+    for name in names:
+        g = scores[name]
+        n = len(g["seeds"])
+        ch = mn.change(scores["A"], g, n_boot=n_boot, targets=targets)
+        reached = {t: int(sum(g["reached"][t])) for t in targets}
+        q = dict(change=ch, reached=reached)
+        if strict:
+            q["acc_vs_a"] = acc_diff(scores["A"]["final"], g["final"], n_boot)
+            q["verdict"] = ("FAILS TO REACH" if reached[targets[0]] < 0.5 * n
+                            else decide_margin(name, ch, shift, targets=targets, reached=reached, n=n))
+            if res["void"]:
+                q["verdict"] = "VOID (A fails to reach)"
+        else:
+            q["verdict"] = decide_margin(name, ch, shift, targets=targets)
+        res["margin"][name] = q
     if "SBT" in scores:
-        ch = mn.change(scores["SBT"], scores["S20"], n_boot=n_boot, targets=targets)
-        res["s20_vs_sbt"] = dict(change=ch, verdict=decide_margin("S20", ch, None, targets=targets))
+        ch = mn.change(scores["SBT"], scores[primary], n_boot=n_boot, targets=targets)
+        res["s20_vs_sbt"] = dict(change=ch, verdict=decide_margin(primary, ch, None, targets=targets))
     sub = {n: scores[n] for n in ("A", "S") + MN_GROUPS if n in scores}
     res["mn"] = mn.analyze(sub, n_boot=n_boot, targets=targets)
     return res
@@ -183,10 +227,13 @@ def report(scores, res, tag="f1"):
     lines.append("Re-tuning shift of A (A2 against A, max_gain): " + ", ".join(f"{t}: {res['shift'][t]:.1f}%" for t in targets)
                  + "   (A2 against A: " + ", ".join(f(res["a2_vs_a"][t]) for t in targets) + ")")
     for name, q in res["margin"].items():
-        lines.append(f"{name} against A: " + " | ".join(f(q["change"][t]) for t in targets) + f"  reached {q['reached']}  ->  {q['verdict']}")
+        acc = f"  accuracy {q['acc_vs_a'][0]:+.2f} pts [{q['acc_vs_a'][1]:+.2f},{q['acc_vs_a'][2]:+.2f}]" if "acc_vs_a" in q else ""
+        lines.append(f"{name} against A: " + " | ".join(f(q["change"][t]) for t in targets) + f"  reached {q['reached']}{acc}  ->  {q['verdict']}")
     if "s20_vs_sbt" in res:
         q = res["s20_vs_sbt"]
-        lines.append("S20 against SBT: " + " | ".join(f(q["change"][t]) for t in targets) + f"  ->  {q['verdict']}")
+        lines.append(f"{res.get('primary', 'S20')} against SBT: " + " | ".join(f(q["change"][t]) for t in targets) + f"  ->  {q['verdict']}")
+    if res.get("void"):
+        lines.append("VOID: A reaches the low target in fewer than 5 of 10 seeds, the comparison is not interpretable")
     lines.append("")
     lines.append(mn.report({"A": scores["A"], "S": scores["S"], **{n: scores[n] for n in res["mn"]["groups"]}}, res["mn"], targets,
                            title="Study 1b groups (FLOPs change against A and against S)"))

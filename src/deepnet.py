@@ -13,6 +13,7 @@ old one.
 """
 import torch.nn as nn
 
+from src.datasets import input_dim
 from src.meetnet import MN_ARMS, build_model
 from src.model import MEET_ARMS, MeetNet, _act
 
@@ -62,8 +63,8 @@ def mn_dims(cfg):
     """Layer dimensions of the meeting network of a config: the 4-layer MNIST MLP, or (784, width, ..., width, 10) with `depth` layers."""
     from src.meetnet import DIMS
     if "depth" not in cfg:
-        return DIMS
-    return (784,) + (cfg.get("width", DEFAULT_WIDTH),) * (cfg["depth"] - 1) + (10,)
+        return (input_dim(cfg),) + DIMS[1:]
+    return (input_dim(cfg),) + (cfg.get("width", DEFAULT_WIDTH),) * (cfg["depth"] - 1) + (10,)
 
 
 def make_model(cfg):
@@ -71,5 +72,5 @@ def make_model(cfg):
     if cfg["arm"] in MN_ARMS:
         return build_model(cfg)
     if "depth" in cfg:
-        return DeepMLP(arm=cfg["arm"], depth=cfg["depth"], width=cfg.get("width", DEFAULT_WIDTH), act=cfg.get("act", "relu"))
-    return MeetNet(arm=cfg["arm"], act=cfg.get("act", "relu"))
+        return DeepMLP(arm=cfg["arm"], depth=cfg["depth"], width=cfg.get("width", DEFAULT_WIDTH), act=cfg.get("act", "relu"), d_in=input_dim(cfg))
+    return MeetNet(arm=cfg["arm"], act=cfg.get("act", "relu"), d_in=input_dim(cfg))

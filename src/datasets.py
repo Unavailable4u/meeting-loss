@@ -15,12 +15,19 @@ import math
 import pathlib
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
-DATASETS = {                    # name -> torchvision class, normalisation (mean, std of the training pixels)
-    "mnist": dict(tv="MNIST", mean=0.1307, std=0.3081),
-    "fmnist": dict(tv="FashionMNIST", mean=0.2860, std=0.3530),
+DATASETS = {                    # name -> torchvision class, normalisation (mean, std of the training pixels), flattened input size
+    "mnist": dict(tv="MNIST", mean=0.1307, std=0.3081, d_in=784),
+    "fmnist": dict(tv="FashionMNIST", mean=0.2860, std=0.3530, d_in=784),
+    # CIFAR-10 on flattened pixels (setting study g1): 3 x 32 x 32 values per image, channel-wise normalisation, 45,000 / 5,000 split (src/data.py)
+    "cifar10": dict(tv="CIFAR10", mean=(0.4914, 0.4822, 0.4465), std=(0.2470, 0.2435, 0.2616), d_in=3072),
 }
 MNIST_TARGETS = (0.97, 0.975)
 PLATEAU_MARGIN, TARGET_STEP = 0.005, 0.005
+
+
+def input_dim(cfg):
+    """Flattened input size of the dataset of a config (key `dataset`, default mnist: 784, so every earlier config is unchanged)."""
+    return DATASETS[check_dataset(cfg.get("dataset", "mnist"))]["d_in"]
 
 
 def check_dataset(name):

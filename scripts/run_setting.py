@@ -1,6 +1,6 @@
 """Setting study (docs/notes/setting-fmnist.md, D-031, DR-024). Exploratory (D-015). Nothing here is a method claim.
 
-Registered tags: f1 and f2 (exploratory/setting.py TAGS; f2 = setting study 2, the selective-arm follow-up on the same seeds, compared with the f1 runs): Fashion-MNIST, groups A, A2, S, S20, SBT, D, B, M1m, M1f, M1t, M2m, M3m, M3f on seeds
+Registered tags: f1, f2 and g1 (CIFAR-10 on flattened pixels, setting study 3: groups A, A2, S, S30, S50, TS30, SBT, D, B, M1m, M1f, seeds 2900-2909, tuning tags t22 and t23; exploratory/setting.py TAGS; f2 = setting study 2, the selective-arm follow-up on the same seeds, compared with the f1 runs): Fashion-MNIST, groups A, A2, S, S20, SBT, D, B, M1m, M1f, M1t, M2m, M3m, M3f on seeds
 2500-2509, each at the tuned config of the tuning tags t17 (every arm) and t18 (second tuning of A).
 
 Order (full commands in the note):
@@ -69,6 +69,8 @@ def write_csv(scores, res, targets, path):
             r[f"final_acc_{ro}"] = float(np.mean(v))
         if name in res["margin"]:
             r["verdict"] = res["margin"][name]["verdict"]
+            if "acc_vs_a" in res["margin"][name]:
+                r["acc_vs_A_pts"], r["acc_lo"], r["acc_hi"] = res["margin"][name]["acc_vs_a"]
             for t in targets:
                 r[f"flops_change_vs_A_{t}"], r[f"lo_vs_A_{t}"], r[f"hi_vs_A_{t}"] = res["margin"][name]["change"][t]
         elif name in res["mn"]["groups"]:
@@ -123,14 +125,14 @@ def analyze(tag, out_dir, specs, refs_dir=None):
         print("\n" + st.report_f2(scores, res, tag))
         write_csv_f2(scores, res, targets, f"results/processed/setting_{tag}.csv")
         return
-    res = st.analyze(scores, targets)
+    res = st.analyze(scores, targets, tag=tag)
     print("\n" + st.report(scores, res, tag))
     write_csv(scores, res, targets, f"results/processed/setting_{tag}.csv")
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--tag", required=True, help="f1 (13 groups) or f2 (the selective-arm follow-up; needs the f1 runs)")
+    ap.add_argument("--tag", required=True, help="f1 (13 groups), f2 (the selective-arm follow-up; needs the f1 runs) or g1 (CIFAR-10 flattened pixels, 11 groups)")
     ap.add_argument("--seeds", nargs="+", type=int, default=None, help="only with --smoke")
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--threads", type=int, default=1)
@@ -146,7 +148,7 @@ def main():
 
     if args.tag not in st.TAGS and not args.tag.startswith("smoke"):
         sys.exit(f"unknown tag {args.tag!r}: register it in exploratory/setting.py TAGS and in docs/notes first")
-    tag = args.tag if args.tag in st.TAGS else ("f2" if "f2" in args.tag else "f1")
+    tag = args.tag if args.tag in st.TAGS else ("g1" if "g1" in args.tag else "f2" if "f2" in args.tag else "f1")
     default_out = pathlib.Path("results/raw/setting") / args.tag
     out_dir = pathlib.Path(args.out_dir) if args.out_dir else default_out
     if args.smoke:

@@ -92,6 +92,7 @@ ARM_STEPS = {"base_b48": 8000}  # protocol horizon per sweep arm; every other ar
 SWEEP_ARMS["sb"] = ("sb", {"sb_beta": 2.0, "sb_history": 1024}, {})
 SWEEP_ARMS["selective20w0"] = ("selective", {"sel_frac": 0.2, "sel_warmup": 0, "sel_mode": "top"}, {})
 SWEEP_ARMS["selective50w0"] = ("selective", {"sel_frac": 0.5, "sel_warmup": 0, "sel_mode": "top"}, {})      # setting study 2 (D-032)
+SWEEP_ARMS["selective30w0"] = ("selective", {"sel_frac": 0.3, "sel_warmup": 0, "sel_mode": "top"}, {})      # setting study 3 (D-035)
 
 # Root-cause checks (D-028, DR-019). t13: the baseline tuned IN tanh (activation fixed, lr, wd and schedule searched, 25 trials,
 # 2 selection seeds), so that tanh comparisons have a tuned tanh baseline (the G2 check of E-014 used arm A's relu-tuned lr and wd).
@@ -133,6 +134,16 @@ FMNIST_SELECTIVE_ARMS = {"f_sel20": "selective20w0", "f_sel50": "selective50w0"}
 for _new, _old in {**FMNIST_SWEEP_ARMS, **FMNIST_SELECTIVE_ARMS}.items():
     _arm, _fixed, _extra = SWEEP_ARMS[_old]
     SWEEP_ARMS[_new] = (_arm, {**_fixed, "dataset": "fmnist"}, _extra)
+
+
+# Setting study 3 (D-035): the same methods on CIFAR-10 with flattened pixels (3,072 inputs, the same 4-layer MLP, AdamW). Tag t22: every arm
+# below tuned on the dataset (25 trials x 2 selection seeds, 3,000 steps, selection target = the dataset's high target, src/datasets.py);
+# t23: a second, independent tuning of arm A (g_base). g_sel30 = the selective backward pass at kept fraction 0.3, no warm-up, tuned.
+CIFAR_SWEEP_ARMS = {"g_base": "base", "g_sb": "sb", "g_meet": "meet", "g_deepsup": "deepsup", "g_shallow": "shallow",
+                    "g_mn_match": "mn_match", "g_mn_fwd": "mn_fwd", "g_sel30": "selective30w0"}
+for _new, _old in CIFAR_SWEEP_ARMS.items():
+    _arm, _fixed, _extra = SWEEP_ARMS[_old]
+    SWEEP_ARMS[_new] = (_arm, {**_fixed, "dataset": "cifar10"}, _extra)
 
 
 def arm_dataset(arm):

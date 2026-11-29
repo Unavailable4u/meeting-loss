@@ -32,6 +32,7 @@ import torch
 import torch.nn.functional as F
 from torch.utils.flop_counter import FlopCounterMode
 
+from src.datasets import input_dim
 from src.flops import flops_per_step
 from src.model import MeetNet, compute_losses
 from src.train import build_optimizer, evaluate
@@ -78,7 +79,7 @@ def run_sb(cfg, device="cpu", data=None):
         from src.data import get_data               # imported lazily: needs torchvision
         data = get_data(cfg["batch_size"], cfg["seed"], **({"dataset": cfg["dataset"]} if "dataset" in cfg else {}))
     train_loader, val_loader = data
-    model = MeetNet(arm="sb", act=cfg.get("act", "relu")).to(device)
+    model = MeetNet(arm="sb", act=cfg.get("act", "relu"), d_in=input_dim(cfg)).to(device)
     opt, sched = build_optimizer(model, cfg)
 
     beta, size = cfg.get("sb_beta", 2.0), cfg.get("sb_history", 1024)

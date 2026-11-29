@@ -252,3 +252,12 @@ Every time the work moves away from what the plan, hypotheses, or paper say, rec
 - Decision recorded: none (descriptive); D-033 stays as written
 - Docs updated: [ ] PLAN  [ ] HYPOTHESES  [ ] METHOD  [x] FINDINGS (F-037)  [ ] LITERATURE  [ ] RISKS  [ ] CLAIMS  [ ] PAPER_DRAFT  [ ] FIGURES  [ ] DECISIONS  [x] notes (`deep-mlp-sgd.md`)  [x] CLAUDE.md (test count 495)
 - Experiments invalidated or needing rerun: none
+
+## DR-031: Setting study 3 built, CIFAR-10 on flattened pixels (`src/datasets.py`, `src/data.py`, `src/meetnet.py`, `src/deepnet.py`, `src/sb.py`, `src/sweep.py`, `exploratory/setting.py`, `scripts/run_setting.py`)
+- Date: 2026-11-30
+- Trigger: change under `src/` (the input size of the networks and the loader now follow the dataset)
+- What changed: before: `dataset` was `mnist` or `fmnist`, every network took 784 inputs, the split was 55,000 / 5,000. After: `cifar10` is registered (3,072 inputs, channel-wise normalisation); `input_dim(cfg)` gives 784 for a config without `dataset`, so every earlier config builds the same network; the split is `[len(full) - 5000, 5000]` with the same generator (55,000 / 5,000 for the 60,000-image datasets, the same indices); sweep arms `g_*` and `selective30w0` are added (the dictionary only gains keys); tag `g1` and its rules are added to `exploratory/setting.py`, and `analyze` takes a `tag` (default f1, output unchanged, test `test_f1_analysis_is_unchanged_by_the_g1_machinery`).
+- Why: D-035.
+- Decision recorded: D-035
+- Docs updated: [x] PLAN  [ ] HYPOTHESES  [ ] METHOD  [ ] FINDINGS  [ ] LITERATURE  [ ] RISKS  [ ] CLAIMS  [ ] PAPER_DRAFT  [ ] FIGURES  [x] DECISIONS (D-035)  [x] notes (`setting-cifar-mlp.md`)  [x] CLAUDE.md (test count 528)  [x] scripts/README.md
+- Experiments invalidated or needing rerun: none expected. The full suite passes (528 tests) and the MNIST and Fashion-MNIST paths are checked by the existing tests; **run `scripts/verify_regression.py --new-log` once on real MNIST after applying the patch** (the data loader and the model constructors changed).
