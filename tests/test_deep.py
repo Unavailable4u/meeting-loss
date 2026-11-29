@@ -142,7 +142,7 @@ def test_deep_meeting_network_uses_depth_dims():
 
 # ------------------------------------------------------------------ sweep arms
 def test_deep_sweep_arms():
-    assert len(sweep.DEEP_SWEEP_ARMS) == 4 * 5 and set(sweep.DEEP_SWEEP_ARMS) <= set(sweep.SWEEP_ARMS)
+    assert sweep.DEEP_DEPTHS == (8, 10, 12, 14, 16, 24, 32) and len(sweep.DEEP_SWEEP_ARMS) == 7 * 5 and set(sweep.DEEP_SWEEP_ARMS) <= set(sweep.SWEEP_ARMS)
     for d in sweep.DEEP_DEPTHS:
         for n in sweep.DEEP_ARM_NAMES:
             arm, fixed, extra = sweep.SWEEP_ARMS[f"dp{d}_{n}"]
@@ -151,7 +151,7 @@ def test_deep_sweep_arms():
             assert sweep.arm_dataset(f"dp{d}_{n}") == "mnist"
     assert set(sweep.deep_arms(16)) == {f"dp16_{n}" for n in sweep.DEEP_ARM_NAMES}
     with pytest.raises(ValueError):
-        sweep.deep_arms(12)
+        sweep.deep_arms(20)
     t = sweep.sample_trials("dp16_meet", "t20", 5)
     assert all(1e-3 <= x["lr"] <= 3e-1 and 1e-2 <= x["lam_inv"] <= 1.0 and x["warmup_steps"] in (200, 500, 1000) for x in t)
     assert {x["aux_sched"] for x in sweep.sample_trials("dp16_deepsup", "t20", 25)} == {"const", "linear"}
@@ -209,7 +209,7 @@ def test_probe_config_and_stage_names():
     cfg = deep.probe_config(16, 0.03, REPO)
     assert cfg["arm"] == "base" and cfg["depth"] == 16 and cfg["optimizer"] == "sgd" and cfg["momentum"] == 0.9 and cfg["lr"] == 0.03
     assert cfg["max_steps"] == 3000 and cfg["lr_schedule"] == "constant" and cfg["stage"] == "probe-mc0-d16-lr0.03" and cfg["act"] == "relu"
-    assert len({deep.probe_stage(d, lr) for d in deep.PROBE["depths"] for lr in deep.PROBE["lrs"]}) == 12
+    assert len({deep.probe_stage(d, lr) for d in deep.PROBE["depths"] for lr in deep.PROBE["lrs"]}) == 21
 
 
 def test_grad_norms_ratio_shrinks_with_depth():
@@ -263,7 +263,7 @@ def test_build_config_rejects_a_wrong_depth_or_optimizer(fake_root):
     with pytest.raises(ValueError, match="sgd"):
         deep.build_config({"name": "A", "seeds": (1,)}, "c1")
     t.write_text(yaml.safe_dump(good))
-    (fake_root / "configs" / "deep" / "depth.json").write_text(json.dumps(dict(depth=12)))
+    (fake_root / "configs" / "deep" / "depth.json").write_text(json.dumps(dict(depth=20)))
     with pytest.raises(ValueError, match="candidate"):
         deep.chosen_depth()
 
@@ -330,7 +330,7 @@ def test_probe_runner_end_to_end(tmp_path, monkeypatch):
     with pytest.raises(SystemExit):
         rp.ensure_configs()
     rp.ensure_configs(write=True, repo=tmp_path)
-    assert len(list((tmp_path / "configs" / "deep" / "probe").glob("*.yaml"))) == 12
+    assert len(list((tmp_path / "configs" / "deep" / "probe").glob("*.yaml"))) == 21
     p = rp.config_file(8, 0.03, tmp_path)
     p.write_text(p.read_text().replace("lr: 0.03", "lr: 0.5"))
     with pytest.raises(SystemExit):
@@ -373,3 +373,45 @@ def test_deep_runner_end_to_end_on_a_tiny_run(fake_root, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     rd.write_csv(sc, res, tmp_path / "t.csv")
     assert (tmp_path / "t.csv").read_text().startswith("group,")
+
+
+def test_extended_probe_keeps_the_first_runs_and_the_rule_is_unchanged():
+    assert deep.PROBE["depths"] == (8, 10, 12, 14, 16, 24, 32) and set((8, 16, 24, 32)) <= set(deep.PROBE["depths"])
+    # the stage names of the first probe's depths are those of the extended one, so its 24 runs are found again and only 18 are new
+    assert deep.probe_stage(16, 0.03) == "probe-mc0-d16-lr0.03" and "AMENDMENT (DR-029" in deep.__doc__
+    # the first probe's table (from the real logs of 2026-11-29): depth 8 reaches with ratio 1.66, 16+ do not train -> depth 8, premise not met
+    first = {8: {0.01: _row([1, 1], [2.1e11] * 2, [0.28] * 2), 0.03: _row([1, 1], [1.15e11] * 2, [1.66] * 2), 0.1: _row([1, 1], [1.2e11] * 2, [2.1] * 2)},
+             16: {lr: _row([0, 0], [6.9e11] * 2, [1e-4] * 2) for lr in (0.01, 0.03, 0.1)}, 24: {0.03: _row([0, 0], [9.9e11] * 2, [0.0] * 2)}}
+    c = deep.choose_depth(first)
+    assert c["depth"] == 8 and c["premise_met"] is False
+    # an extended table with a weak-but-working depth between them picks it
+    ext = {**first, 12: {0.03: _row([1, 1], [2.5e11] * 2, [0.04, 0.06])}, 14: {0.03: _row([1, 0], [2.5e11, 9e11], [0.001] * 2)}}
+    c2 = deep.choose_depth(ext)
+    assert c2["depth"] == 12 and c2["premise_met"] is True and c2["lr"] == 0.03
+
+
+def test_replace_depth_keeps_the_first_choice(tmp_path, monkeypatch):
+    rp = load_script("run_depth_probe")
+    monkeypatch.setattr(deep, "ROOT", tmp_path)
+    monkeypatch.setattr(sys, "argv", ["x"])
+    p = tmp_path / "configs" / "deep"
+    p.mkdir(parents=True)
+    (p / "depth.json").write_text(json.dumps(dict(depth=8, premise_met=False)))
+    choice = dict(depth=12, lr=0.03, premise_met=True, outcome="CHOSEN", per_depth={12: dict(reaches=True, lr=0.03, ratio=0.05, ratio_ok=True)})
+    table = {12: {0.03: {**_row([1, 1], [1e11, 1e11], [0.05, 0.05]), "final": [0.97, 0.97]}}}
+    monkeypatch.setattr(rp, "build_table", lambda *a, **k: table)
+    monkeypatch.setattr(rp.deep, "choose_depth", lambda t: choice)
+    monkeypatch.setattr(rp.deep, "PROBE", {**deep.PROBE, "depths": (12,), "lrs": (0.03,)})
+    monkeypatch.setattr(rp, "ensure_configs", lambda **k: None)
+    out = tmp_path / "o"
+    out.mkdir()
+    base = ["run_depth_probe.py", "--analyze-only", "--out-dir", str(out)]
+    monkeypatch.setattr(sys, "argv", base)
+    rp.main()                                                                  # refuses without the flag
+    assert json.load(open(p / "depth.json"))["depth"] == 8 and not (p / "depth_first_rule.json").exists()
+    monkeypatch.setattr(sys, "argv", base + ["--replace-depth"])
+    rp.main()
+    new = json.load(open(p / "depth.json"))
+    assert new["depth"] == 12 and new["amended_from"]["depth"] == 8 and json.load(open(p / "depth_first_rule.json"))["depth"] == 8
+    rp.main()                                                                  # equal choice: nothing to write, no second replacement
+    assert json.load(open(p / "depth.json"))["depth"] == 12

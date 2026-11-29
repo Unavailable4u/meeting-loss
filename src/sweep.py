@@ -485,7 +485,7 @@ def overall_verdict(verdicts):
 # 1e-3 to 3e-1 and wd log 1e-6 to 1e-3 (SGD), act and schedule as usual; B: lam_aux, aux_sched; D: lam_meet, lam_inv, warmup_steps; the
 # selective arm (kept fraction 0.3, no warm-up, top rows: the f2 winner of setting study 2) and the meeting network (equal-cost node, post-
 # activation state) are tuned on the same four dimensions (the meeting network also on mn_scale). The dataset is MNIST (targets 0.95 and 0.97).
-DEEP_DEPTHS = (8, 16, 24, 32)
+DEEP_DEPTHS = (8, 10, 12, 14, 16, 24, 32)      # 10, 12, 14 added after the first probe (DR-029): the zone between depth 8 (no weak backprop) and 16 (no training)
 DEEP_ARM_NAMES = ("base", "deepsup", "meet", "sel30", "mn_fwd")
 _SGD = {"lr": ("log", 1e-3, 3e-1), "wd": ("log", 1e-6, 1e-3)}
 _DEEP_SPECS = {

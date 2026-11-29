@@ -234,3 +234,12 @@ Every time the work moves away from what the plan, hypotheses, or paper say, rec
 - Docs updated: [x] HYPOTHESES (status)  [x] FINDINGS (F-036)  [x] EXPERIMENT_LOG (E-040)  [x] PLAN  [ ] CLAIMS (C-24 only if the researcher asks)
 - Experiments invalidated or needing rerun: none. All runs of E-040 were made before this edit, on the tagged commit.
 
+## DR-029: Probe depths 10, 12 and 14 added to check C after the first probe (candidate set of `DEEP_DEPTHS`, `--replace-depth`)
+- Date: 2026-11-29
+- Trigger: change under `src/` (`src/sweep.py`) after the first depth probe; a post-hoc amendment of an exploratory rule, disclosed
+- What changed: before: candidate depths {8, 16, 24, 32}. The first probe (24 runs, `probe_deep.log`) chose depth 8 with the premise NOT MET (A reached 0.95 at lr 0.03; first/last-layer gradient ratio 1.66; mean GFLOPs 115) and showed that depths 16, 24 and 32 do not train (accuracy 0.104 to 0.110 at every learning rate, ratio about 1e-4 or less). After: candidates {8, 10, 12, 14, 16, 24, 32}; sweep arms `dp10_*`, `dp12_*`, `dp14_*`; `exploratory/deep.py` docstring records the amendment; `scripts/run_depth_probe.py` gains `--replace-depth` (keeps the first `depth.json` as `depth_first_rule.json`, writes the new one with `amended_from`). The rule itself (reach 0.95 in both seeds at some lr, ratio at most 0.1, smallest such depth; premise-not-met and STOP branches) is unchanged. The 24 runs of the first probe are kept and only the 18 new runs are made.
+- Why: the first candidate set jumped from a depth without weak backprop to depths that do not train, so it could not find the regime check C asks about; this was decided by the researcher after seeing the probe (answer "Probe depths 10, 12, 14 first").
+- Decision recorded: D-033 (amendment, below its Evidence line)
+- Docs updated: [ ] PLAN  [ ] HYPOTHESES  [ ] METHOD  [ ] FINDINGS (the probe result is logged after the second probe)  [ ] LITERATURE  [ ] RISKS  [ ] CLAIMS  [ ] PAPER_DRAFT  [ ] FIGURES  [x] DECISIONS (D-033 amendment)  [x] notes (`deep-mlp-sgd.md`)  [x] CLAUDE.md (test count)
+- Experiments invalidated or needing rerun: none (the first probe is not invalidated: it remains the pre-written-rule result, and the extension is reported next to it). prereg-v4 is unaffected (the run and its analysis are finished; the lock covered the runs).
+

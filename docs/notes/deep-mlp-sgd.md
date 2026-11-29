@@ -1,14 +1,17 @@
 # Check C, built: the three method families on a deep plain MLP trained with SGD
 
-Status: built 2026-11-29, runs pending | Type: exploratory (D-015) | Decision: D-033 | Drift: DR-026 | Follows: `mechanism-c-deep-network-sgd.md` (the plan of check C), setting study 1 and 2 (F-033, F-035) | Setting study order: Fashion-MNIST (done), **deep plain MLP with SGD (this)**, CIFAR-10 flattened pixels, CIFAR-10 small CNN
+Status: built 2026-11-29; first probe run, extended probe pending (DR-029) | Type: exploratory (D-015) | Decision: D-033 | Drift: DR-026 | Follows: `mechanism-c-deep-network-sgd.md` (the plan of check C), setting study 1 and 2 (F-033, F-035) | Setting study order: Fashion-MNIST (done), **deep plain MLP with SGD (this)**, CIFAR-10 flattened pixels, CIFAR-10 small CNN
 
 ## Why
 On MNIST and Fashion-MNIST a single hidden layer equals the 4-layer MLP (F-032, F-033), so the MLP is not capacity-limited and backprop is not weak there. Check C asks the question where backprop should be weak: a deep plain network (no residual connections, no normalization) trained with SGD and momentum, where the gradient reaching the first layers shrinks with depth. Does any of the three method families (Study 1 auxiliary losses B and D, Study 1b meeting network, Study 2 selective backward pass) help there?
 
 ## Phases and rules (all fixed before any run; code in `exploratory/deep.py`, tests in `tests/test_deep.py`)
-**Phase 0, depth probe (tag mc0).** Arm A (relu, wd 1e-4, constant lr, SGD momentum 0.9, 3,000 steps) at depth {8, 16, 24, 32} x lr {0.01, 0.03, 0.1}, seeds 3100 and 3101: 24 runs, plus the first- and last-layer gradient norms of a 500-step run of each. **Depth rule:** the smallest depth at which some lr lets A reach 0.95 (rule `two`) in both seeds within 3,000 steps AND whose gradient-norm ratio first/last layer (mean over the two seeds at the cheapest such lr) is at most 0.1 (premise: backprop measurably weak). If no depth has the ratio, the deepest depth that reaches 0.95 is used and the premise is recorded as NOT MET; if none reaches 0.95 the outcome is STOP (report; targets are not weakened). The choice is written once to `configs/deep/depth.json`.
+**Phase 0, depth probe (tag mc0).** Arm A (relu, wd 1e-4, constant lr, SGD momentum 0.9, 3,000 steps) at depth {8, 10, 12, 14, 16, 24, 32} (10, 12, 14 added after the first probe, see below) x lr {0.01, 0.03, 0.1}, seeds 3100 and 3101: 24 runs, plus the first- and last-layer gradient norms of a 500-step run of each. **Depth rule:** the smallest depth at which some lr lets A reach 0.95 (rule `two`) in both seeds within 3,000 steps AND whose gradient-norm ratio first/last layer (mean over the two seeds at the cheapest such lr) is at most 0.1 (premise: backprop measurably weak). If no depth has the ratio, the deepest depth that reaches 0.95 is used and the premise is recorded as NOT MET; if none reaches 0.95 the outcome is STOP (report; targets are not weakened). The choice is written once to `configs/deep/depth.json`.
 **Phase 1, tuning.** Arms of the chosen depth `dp<depth>_{base, deepsup, meet, sel30, mn_fwd}` (tag t20, selection seeds 20000 and 20001) and a second tuning of `dp<depth>_base` (tag t21, seeds 21000 and 21001): 25 trials x 2 seeds each, 3,000 steps, selection target 0.97, SGD momentum 0.9, lr log 1e-3 to 3e-1, wd log 1e-6 to 1e-3, act and schedule as usual; B tunes lam_aux and aux_sched, D lam_meet, lam_inv, warmup_steps, M mn_scale. S (kept fraction 0.3, no warm-up, top rows: the f2 winner) is **tuned**, not derived from A: under SGD the gradient divided by the batch size shrinks with the kept fraction, so A's learning rate does not carry over (it was scale-free under AdamW).
 **Phase 2, comparison (tag c1).** Groups A, A2, B, D, S, M, seeds 2800 to 2809 (paired), targets 0.95 and 0.97, FLOPs to target (rule `two`, misses charged the whole run). Per target the margin rule of D-019 (15%, shift of A by rule `max_gain` from A2, both targets agree) **plus the reach condition** (a positive verdict needs at least 8 of 10 seeds at both targets). D (the check C rule, 97.5% intervals): SUPPORTED if D against A is positive at both targets and D against B is below 0 with its interval below 0 at both targets; REFUTED if D against A is negative at both targets; else INCONCLUSIVE. B, M against A: HELPS / NO HELP / INCONCLUSIVE; S against A: HOLDS / DOES NOT HOLD / INCONCLUSIVE. A group reaching the low target in fewer than 5 of 10 seeds: FAILS TO REACH; if A does, the comparison is VOID. Nothing here is a claim: confirmation needs a locked plan on fresh seeds.
+
+## First probe result and amendment (DR-029)
+First probe (depths 8, 16, 24, 32; lr 0.01, 0.03, 0.1; seeds 3100, 3101): depth 8 reaches 0.95 in both seeds at every lr (best lr 0.03, final accuracy 0.973, 115 GFLOPs) but its first/last-layer gradient ratio is 1.66 (0.28 at lr 0.01, 2.1 at lr 0.1): backprop is not weak there. Depths 16, 24 and 32 stay at chance (accuracy 0.104 to 0.110, loss does not move) at every lr, ratio about 1e-4 or smaller. The rule gave depth 8, premise NOT MET. Because the candidates jumped over the interesting zone, the researcher chose to probe the depths 10, 12 and 14 with the same rule (post-hoc, disclosed in DR-029). If one of them has a ratio of at most 0.1 and reaches 0.95, it is chosen (smallest such); if none does, depth 8 stays, premise NOT MET, and the study continues as pre-written or is stopped on the researcher's call.
 
 ## Cuts from the plan of check C (stated, not hidden)
 The exact-gradient control F' and SB are not run on the deep net (the note's minimal set was A, B, D, F'); the meeting network and the selective backward pass were added because the setting study asked for all three families. One depth, one width (128), one activation (relu) are used after the probe. If D and B give nothing, F' is the next arm to add.
@@ -20,12 +23,16 @@ The exact-gradient control F' and SB are not run on the deep net (the note's min
 1. SGD may not train the deeper nets in 3,000 steps with default initialization: the probe decides, and STOP is a result. 2. The depth rule picks the smallest depth with a small ratio; the effect of a method may differ at other depths. 3. Tuning noise on a harder objective may be large (16 to 27% on MNIST); A2 measures it. 4. Ten seeds and four comparisons: exploratory. 5. Coupled L2 weight decay under SGD differs from AdamW's decoupled decay.
 
 ## Commands, in order (repository root; one at a time, each after the previous one has finished)
-Phase 0, about 20 minutes:
+Phase 0 (first probe done; the extended probe, 18 new runs, about 15 minutes):
 ```
-python scripts/run_depth_probe.py --write-configs
-git add -A && git commit -m "depth probe configs (DR-026)"
-python scripts/run_depth_probe.py --workers 4 --threads 1 | tee probe_deep.log     # prints the table and the depth rule; paste it to me
-git add -A && git commit -m "depth probe results, depth fixed (DR-026)"
+python scripts/run_depth_probe.py --write-configs                 # adds the configs of depths 10, 12, 14 only
+git add -A && git commit -m "extended depth probe configs (DR-029)"
+python scripts/run_depth_probe.py --workers 4 --threads 1 | tee probe_deep2.log    # 18 new runs; prints the table and the rule; paste it to me
+```
+If the rule's choice differs from the depth in `configs/deep/depth.json`, the script says so and does not overwrite; then:
+```
+python scripts/run_depth_probe.py --analyze-only --replace-depth    # keeps the first file as depth_first_rule.json
+git add -A && git commit -m "extended depth probe results, depth fixed (DR-029)"
 ```
 The last lines name the depth D and the five arms. Phase 1, about 4 hours (replace `<D>`):
 ```

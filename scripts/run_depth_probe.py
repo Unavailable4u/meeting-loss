@@ -114,6 +114,8 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--write-configs", action="store_true")
     ap.add_argument("--analyze-only", action="store_true")
+    ap.add_argument("--replace-depth", action="store_true",
+                    help="after an amendment of the candidate depths (DR-029): keep the old depth.json as depth_first_rule.json and write the new choice")
     ap.add_argument("--max-steps", type=int, default=None, help="plumbing tests only (nothing is written to configs/deep/depth.json)")
     args = ap.parse_args()
     out_dir = pathlib.Path(args.out_dir) if args.out_dir else OUT
@@ -150,12 +152,25 @@ def main():
     if choice["depth"] is None:
         print("STOP: no depth file written")
         return
+    previous = None
     if path.exists():
-        print(f"{path} exists (the depth is fixed once); not overwritten")
-        return
+        old = json.load(open(path))
+        if old.get("depth") == choice["depth"] and old.get("premise_met") == choice["premise_met"]:
+            print(f"{path} exists and equals the rule's choice (depth {old['depth']}); nothing to write")
+            return
+        if not args.replace_depth:
+            print(f"{path} says depth {old.get('depth')} (premise {'MET' if old.get('premise_met') else 'NOT MET'}) but the rule now chooses depth {choice['depth']}; "
+                  f"the depth is fixed once: rerun with --replace-depth to keep the old file as depth_first_rule.json and write the new one (DR-029)")
+            return
+        keep = path.with_name("depth_first_rule.json")
+        if keep.exists():
+            sys.exit(f"{keep} exists: the depth was already replaced once")
+        path.rename(keep)
+        previous = old
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(dict(depth=choice["depth"], lr=choice["lr"], premise_met=choice["premise_met"], outcome=choice["outcome"], seeds=args.seeds,
-                                    per_depth={str(k): v for k, v in choice["per_depth"].items()}, rule="exploratory/deep.py choose_depth"), indent=1) + "\n")
+                                    per_depth={str(k): v for k, v in choice["per_depth"].items()}, rule="exploratory/deep.py choose_depth",
+                                    **({"amended_from": {"depth": previous.get("depth"), "premise_met": previous.get("premise_met"), "file": "depth_first_rule.json"}} if previous else {})), indent=1) + "\n")
     arms = " ".join(__import__("src.sweep", fromlist=["x"]).deep_arms(choice["depth"]))
     print(f"wrote {path}; commit configs/deep/ before the sweeps. Tuned arms of depth {choice['depth']}: {arms}")
 

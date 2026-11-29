@@ -362,6 +362,7 @@ Newest decisions are added at the bottom. Never delete an entry: mark it `supers
 - Alternatives considered: one hand-picked depth without a probe (rejected: the premise must be measured, and the probe is cheap); AdamW on the deep net (rejected: check C is about SGD); a confirmatory plan at once (rejected: nothing is known yet; exploratory first, as agreed in D-031); deriving S from A's hyperparameters as in f1 and f2 (rejected for SGD, see above).
 - Consequences: `src/` gains the deep network, the SGD option and a general selective step (DR-026); `exploratory/deep.py`, `scripts/run_depth_probe.py`, `scripts/run_deep.py`. The study must run after prereg-v4 (the lock covers `src/`, which both patches change before the tag).
 - Evidence: `tests/test_deep.py` (27 tests); runs pending.
+- **Amendment 2026-11-29 (DR-029, after the first depth probe):** the probe chose depth 8 with the premise NOT MET (ratio 1.66) and found that depths 16, 24 and 32 stay at chance. The researcher decided to add the depths 10, 12 and 14 with the same rule (post-hoc, disclosed); the first result stays as `depth_first_rule.json` if the extended rule picks another depth.
 
 ## D-034: prereg-v4, the confirmation of the selective backward pass at kept fraction 0.3 (S30) on Fashion-MNIST: H11, H12, H13
 - Date: 2026-11-29

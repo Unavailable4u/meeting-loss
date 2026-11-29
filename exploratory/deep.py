@@ -2,13 +2,18 @@
 Exploratory (D-015). The rules are fixed BEFORE any run; nothing here is a method claim.
 
 Phase 0, the depth probe (`scripts/run_depth_probe.py`, tag mc0): arm A (relu, wd 1e-4, constant lr, SGD momentum 0.9, 3,000 steps) at depths
-{8, 16, 24, 32} x lr {0.01, 0.03, 0.1} on the seeds 3100 and 3101; per run the first-layer and last-layer gradient norms (mean over steps 100
+{8, 10, 12, 14, 16, 24, 32} x lr {0.01, 0.03, 0.1} on the seeds 3100 and 3101; per run the first-layer and last-layer gradient norms (mean over steps 100
 to 500). DEPTH RULE (`choose_depth`): at each depth take the learning rates at which A reaches 0.95 (rule `two` of D-018) in BOTH seeds
 within 3,000 steps; the best of them is the one with the fewest mean FLOPs to 0.95. The chosen depth is the smallest one that has such a
 learning rate AND a gradient-norm ratio first/last layer (mean over the two seeds, at that learning rate) of at most 0.1 (the premise: backprop is
 measurably weak). If no depth meets the ratio, the deepest depth that reaches 0.95 is chosen and the premise is recorded as NOT MET (the check
 then tests the premise only weakly). If no depth reaches 0.95, the outcome is STOP: report, do not weaken the targets. The choice is written once
 to configs/deep/depth.json.
+AMENDMENT (DR-029, 2026-11-29, made after the first probe, disclosed as post-hoc): the first probe used the depths {8, 16, 24, 32}. It chose depth 8
+with the premise NOT MET (gradient ratio 1.66; A reached 0.95 with lr 0.03) and showed that depths 16, 24 and 32 do not train at all (accuracy about
+0.10 at every learning rate, ratio about 1e-4): the candidate set missed the zone where backprop is weak but still works. The depths 10, 12 and 14
+were added with the same rule (nothing else changed); the 24 runs of the first probe are kept and only the 18 new runs are made. If the extended rule
+chooses another depth, the first choice is kept as configs/deep/depth_first_rule.json (`run_depth_probe.py --replace-depth`).
 
 Phase 1, tuning (tags t20 for the arms `dp<depth>_<arm>` of `src.sweep.deep_arms(depth)`, t21 for a second tuning of `dp<depth>_base`): 25
 trials x 2 selection seeds (20000, 20001 and 21000, 21001), 3,000 steps, selection target 0.97, rule `two`, misses charged the whole run.
