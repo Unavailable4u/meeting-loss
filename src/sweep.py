@@ -478,3 +478,31 @@ def overall_verdict(verdicts):
     if verdicts and all(v == "refuted" for v in verdicts):
         return "refuted"
     return "inconclusive"
+
+# Check C (D-033, DR-026, src/deepnet.py): a deep plain MLP trained with SGD and momentum 0.9 (config `optimizer: sgd`). One family of arms per
+# candidate depth of the depth probe (DEEP_DEPTHS), written `dp<depth>_<arm>`; only the family of the depth chosen by the pre-written depth rule
+# is tuned (tag t20; t21 is a second, independent tuning of `dp<depth>_base`, the noise reference). Search spaces as in the note: lr log
+# 1e-3 to 3e-1 and wd log 1e-6 to 1e-3 (SGD), act and schedule as usual; B: lam_aux, aux_sched; D: lam_meet, lam_inv, warmup_steps; the
+# selective arm (kept fraction 0.3, no warm-up, top rows: the f2 winner of setting study 2) and the meeting network (equal-cost node, post-
+# activation state) are tuned on the same four dimensions (the meeting network also on mn_scale). The dataset is MNIST (targets 0.95 and 0.97).
+DEEP_DEPTHS = (8, 16, 24, 32)
+DEEP_ARM_NAMES = ("base", "deepsup", "meet", "sel30", "mn_fwd")
+_SGD = {"lr": ("log", 1e-3, 3e-1), "wd": ("log", 1e-6, 1e-3)}
+_DEEP_SPECS = {
+    "base":    ("base", {}, {}),
+    "deepsup": ("deepsup", {}, {"lam_aux": ("log", 1e-2, 1.0), "aux_sched": ("choice", ["const", "linear"])}),
+    "meet":    ("meet", {}, {"lam_meet": ("log", 1e-3, 10.0), "lam_inv": ("log", 1e-2, 1.0), "warmup_steps": ("choice", [200, 500, 1000])}),
+    "sel30":   ("selective", {"sel_frac": 0.3, "sel_warmup": 0, "sel_mode": "top"}, {}),
+    "mn_fwd":  ("mn_fwd", {}, {"mn_scale": ("log", 3.0, 30.0)}),
+}
+for _d in DEEP_DEPTHS:
+    for _n, (_arm, _fixed, _extra) in _DEEP_SPECS.items():
+        SWEEP_ARMS[f"dp{_d}_{_n}"] = (_arm, {**_fixed, "depth": _d, "width": 128, "optimizer": "sgd", "momentum": 0.9}, {**_SGD, **_extra})
+DEEP_SWEEP_ARMS = tuple(f"dp{d}_{n}" for d in DEEP_DEPTHS for n in DEEP_ARM_NAMES)
+
+
+def deep_arms(depth):
+    """The sweep arms of one candidate depth."""
+    if depth not in DEEP_DEPTHS:
+        raise ValueError(f"depth must be one of {DEEP_DEPTHS}")
+    return tuple(f"dp{depth}_{n}" for n in DEEP_ARM_NAMES)

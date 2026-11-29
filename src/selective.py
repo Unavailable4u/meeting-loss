@@ -117,6 +117,8 @@ def selective_step(model, x, y, cfg, step, k=None, frac=None, stats=None):
     Returns (mean loss over the full batch, number of rows back-propagated, selected indices or None).
     Optional: k (number of rows, overrides everything), frac (current kept fraction of a schedule), stats (a dict that
     receives the number of correct predictions and rows of the full batch)."""
+    if hasattr(model, "linears"):                    # the deep MLP of check C (src/deepnet.py): any number of layers
+        return _selective_step_deep(model, x, y, cfg, step, k, frac, stats)
     (l1, l2, l3, l4), kind = _layers(model)
     B = x.shape[0]
     with torch.no_grad():
@@ -154,4 +156,42 @@ def selective_step(model, x, y, cfg, step, k=None, frac=None, stats=None):
         l2.weight.grad = d2.t() @ take(a1);                 l2.bias.grad = d2.sum(0)
         d1 = (d2 @ l2.weight) * _dact(take(z1), take(a1), kind)
         l1.weight.grad = d1.t() @ take(a0);                 l1.bias.grad = d1.sum(0)
+    return losses.mean(), k, idx
+
+
+def _selective_step_deep(model, x, y, cfg, step, k=None, frac=None, stats=None):
+    """The same step for a plain MLP of any depth (model.linears, model.act_kind): forward the full batch, back-propagate only the
+    selected rows by hand, gradients divided by B (sel_scale "B") or by k ("k")."""
+    lin, kind = model.linears, model.act_kind
+    B = x.shape[0]
+    with torch.no_grad():
+        acts, zs = [x], []
+        for i, l in enumerate(lin):
+            z = F.linear(acts[-1], l.weight, l.bias)
+            zs.append(z)
+            acts.append(_act(z, kind) if i < len(lin) - 1 else z)
+        z_out = zs[-1]
+        losses = F.cross_entropy(z_out, y, reduction="none")
+        if stats is not None:
+            stats["correct"] = int((z_out.argmax(1) == y).sum())
+            stats["n"] = B
+        if k is None:
+            k = n_selected(B, step, cfg, frac)
+        k = min(k, B)
+        if k == B:
+            idx = None
+            take = lambda t: t
+        else:
+            score = losses
+            if cfg.get("sel_score", "loss") == "gradnorm":
+                score = (torch.softmax(z_out, dim=1) - F.one_hot(y, z_out.shape[1]).to(z_out.dtype)).norm(dim=1)
+            idx = select_indices(score, k, cfg.get("sel_mode", "top"))
+            take = lambda t: t[idx]
+        p = torch.softmax(take(z_out), dim=1)
+        d = (p - F.one_hot(take(y), p.shape[1]).to(p.dtype)) / (k if cfg.get("sel_scale", "B") == "k" else B)
+        for i in range(len(lin) - 1, -1, -1):
+            lin[i].weight.grad = d.t() @ take(acts[i])
+            lin[i].bias.grad = d.sum(0)
+            if i > 0:
+                d = (d @ lin[i].weight) * _dact(take(zs[i - 1]), take(acts[i]), kind)
     return losses.mean(), k, idx

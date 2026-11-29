@@ -20,7 +20,8 @@ import yaml
 from src.crossing import DEFAULT_CROSSING, crossing_index
 from src.diagnostics import grad_alignment, mid_state_variance
 from src.flops import flops_per_step
-from src.meetnet import MN_ARMS, build_model
+from src.deepnet import make_model
+from src.meetnet import MN_ARMS
 from src.model import MEET_ARMS, ROOT_CAUSE_ARMS, MeetNet, compute_losses
 from src.selective import OsgdSchedule, selective_step
 from src.utils import set_seed
@@ -60,7 +61,7 @@ def lr_factors(cfg):
 
 
 def build_optimizer(model, cfg):
-    """AdamW with parameter groups: lower layers (lr * low_lr_mult, control E), all other
+    """AdamW (or SGD with momentum, config key `optimizer: sgd`, check C) with parameter groups: lower layers (lr * low_lr_mult, control E), all other
     trainable parameters, and the companion head of arm B in its own group. With default
     settings this is mathematically identical to one AdamW over model.parameters()."""
     lr = cfg["lr"]
@@ -73,8 +74,14 @@ def build_optimizer(model, cfg):
     if aux:
         entries.append((aux, lr, f_aux))
     entries = [e for e in entries if e[0]]             # drop empty groups
-    opt = torch.optim.AdamW([dict(params=ps, lr=l) for ps, l, _ in entries],
-                            lr=lr, weight_decay=cfg["wd"])
+    if cfg.get("optimizer", "adamw") == "sgd":           # check C (D-033): SGD with momentum, no Nesterov; wd is the coupled L2 penalty
+        opt = torch.optim.SGD([dict(params=ps, lr=l) for ps, l, _ in entries], lr=lr, momentum=cfg.get("momentum", 0.9),
+                              weight_decay=cfg["wd"])
+    elif cfg.get("optimizer", "adamw") == "adamw":
+        opt = torch.optim.AdamW([dict(params=ps, lr=l) for ps, l, _ in entries],
+                                lr=lr, weight_decay=cfg["wd"])
+    else:
+        raise ValueError(f"unknown optimizer {cfg['optimizer']!r}; choose adamw or sgd")
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lr_lambda=[f for _, _, f in entries])
     return opt, sched
 
@@ -90,7 +97,7 @@ def run(cfg, device="cpu", data=None):
         from src.data import get_data               # imported lazily: needs torchvision
         data = get_data(cfg["batch_size"], cfg["seed"], **({"dataset": cfg["dataset"]} if "dataset" in cfg else {}))
     train_loader, val_loader = data
-    model = (build_model(cfg) if cfg["arm"] in MN_ARMS else MeetNet(arm=cfg["arm"], act=cfg.get("act", "relu"))).to(device)
+    model = make_model(cfg).to(device)                  # MeetNet, the meeting network (MN_ARMS) or, with the key `depth`, the deep MLP (D-033)
     opt, sched = build_optimizer(model, cfg)
     bx, by = next(iter(train_loader))
     fps = flops_per_step(model, opt, (bx.to(device), by.to(device)), cfg)

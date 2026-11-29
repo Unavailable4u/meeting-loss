@@ -159,5 +159,6 @@ class MeetingNet(nn.Module):
 
 
 def build_model(cfg):
-    return MeetingNet(arm=cfg["arm"], act=cfg.get("act", "relu"), k=cfg.get("mn_k"), code=cfg.get("mn_code", "onehot"),
+    dims = DIMS if "depth" not in cfg else (784,) + (cfg.get("width", 128),) * (cfg["depth"] - 1) + (10,)      # check C (D-033): a deep network
+    return MeetingNet(dims=dims, arm=cfg["arm"], act=cfg.get("act", "relu"), k=cfg.get("mn_k"), code=cfg.get("mn_code", "onehot"),
                       post_act=cfg.get("mn_post_act", True), noise_dim=cfg.get("mn_noise_dim", 8), sigma=cfg.get("mn_sigma", 0.5))

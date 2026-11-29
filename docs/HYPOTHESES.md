@@ -130,6 +130,44 @@ Reported with means, intervals and paired differences, never used to decide a cl
 
 Seeds 2300 to 2319 in every group (paired), 3,000 steps, 13 groups, 260 runs. A1 (`t1_base_two`): reference of H8. S20w0: decides H8, H9 and H10. S30: reference of H9. SBT (tag `t11`): reference of H10. A2, A5 to A8 (tunings `t2`, `t5` to `t8` of arm A): supply the re-tuning shift of H8 and the noise-floor outcome (LARGE, SMALL or MIXED, D-022); reported, they decide nothing else. S20 (`sel_frac` 0.2, warm-up 100), S15 (`sel_frac` 0.15, warm-up 100), S20w10 (`sel_frac` 0.2, warm-up 10) and the random control R20w0 (20% of the rows at random, no warm-up) are descriptive and never decide a claim. Secondary, reported: the cached count of SBT against S20w0; S20w0 against S20 and S20w10 in FLOPs and steps; the FLOPs of S20 with its warm-up steps charged like selective steps; the number of seeds in which S20w0 is cheaper than each reference. Wall-clock time per step and a derived time to target at one and eight threads are a reported secondary measured separately (the timing script is not part of this lock); FLOPs stay primary and the paper says that time saves less (F-016). A second setting (Fashion-MNIST MLP) is outside this lock.
 
+## H11 (generated from F-033, F-035): on Fashion-MNIST the selective backward pass with 30% of the rows kept and no warm-up reduces the FLOPs needed to reach a target validation accuracy below the tuned baseline's, without a loss of accuracy
+
+- **Origin:** *generated from exploratory findings* (E-039, F-035: in setting study 2, on seeds 2500 to 2509, S30 reached both targets in 10 of 10 seeds with -33.4% and -38.4% FLOPs against A at A's accuracy; the fraction 0.3 was chosen after S20 had failed in setting study 1, E-037, F-033, so the exploratory result is a selected one). Added on 2026-11-29, before any seed of the `prereg-v4` plan (2700 to 2719) has been run, so the test is confirmatory; the origin is stated wherever the result is reported. The margin of 15% is the one of D-019 and was not set after looking at S30 (D-034).
+- **Statement:** In the Fashion-MNIST setting of D-031 (784-256-128-256-10 MLP, AdamW, 3,000 steps), arm S30 (selective backward pass: full-batch forward, backward only through the 30% of rows with the highest loss, `sel_frac` 0.3, `sel_mode` top, `sel_warmup` 0; `configs/prereg_v4/S30.yaml`) with the hyperparameters of the baseline A tuned on Fashion-MNIST (`configs/tuned/t17_f_base_two.yaml`) needs fewer FLOPs than A to reach a target validation accuracy, and is not less accurate.
+- **Metrics and rule:** FLOPs-to-target (decisive) and steps-to-target (reported) at **0.885 and 0.89** (the targets of the Fashion-MNIST probe, E-036), a target reached at the first of two consecutive evaluations at or above it (D-018), a target not reached charged the whole run, FLOPs as counted by `src/flops.py`, 20 paired seeds (2700 to 2719). *Supported* if (a) at both targets the paired change in mean FLOPs-to-target is at most -15% and its paired-bootstrap interval excludes zero **and** the gain exceeds the re-tuning shift of A; (b) S30 reaches **both targets in at least 16 of the 20 seeds**; (c) the final accuracy (mean of the last 5 evaluations) of S30 minus A's has a paired-bootstrap interval whose lower end is above **-0.3 points**. *Refuted* if, at both targets, the interval excludes a gain of 15% or more (lower bound above -15%). *Inconclusive* otherwise, including when the targets disagree and when (a) holds but (b) or (c) fails (a gain bought with seeds that miss the targets, or with accuracy, is not the claim). **Interval:** three confirmatory comparisons (H11, H12, H13) share an error budget of 0.05: 98.33% intervals (alpha 0.05 / 3), as in `prereg-v3`.
+- **Re-tuning shift (rule `max_gain`; `configs/prereg_v4_plan.yaml`):** at each target the largest reduction in mean FLOPs-to-target against A on these 20 seeds achieved by A2 (the second tuning of A on Fashion-MNIST, tag `t18`), from its paired change (0 if it is not below A); the gain of S30 must exceed it. The re-tuning is re-run on the new seeds. In setting study 1 the shift was 1.7% and 2.1%.
+- **Expectation recorded before the runs:** a supported verdict is expected, with a gain of 25% to 40% (the exploratory estimate, -33% and -38%, comes from a selected fraction and is likely optimistic); reach in about 20 of 20 seeds; final accuracy within +-0.3 points of A (exploratory: +0.11 points, interval -0.02 to +0.24). A gain below 15%, or a failure of the accuracy condition, would mean that the f2 estimate was an artifact of the selection of the fraction.
+- **Limits stated in advance:** Fashion-MNIST and this MLP only; the fraction 0.3 was chosen after seeing 0.2 fail; FLOPs, not wall-clock time; A's hyperparameters are used for S30 (tuning S30 itself gave a little more at 0.5 in f2: TS50, not tested here).
+- **Status:** pending (runs pending)
+- **Linked findings:** F-033, F-035 (exploratory context); E-036 to E-039
+- **Paper sections:** to be assigned
+
+## H12 (generated from F-035): on Fashion-MNIST S30 saves FLOPs also against the tuned shallow network
+
+- **Origin:** *generated from exploratory findings* (E-039: S30 against the tuned one-hidden-layer network S, -2.9% [-10, +6] at 0.885 and -10.1% [-15, -6] at 0.89 on seeds 2500 to 2509, not a pre-registered comparison). Added on 2026-11-29, before any `prereg-v4` seed has been run.
+- **Statement:** On the same 20 seeds, S30 needs fewer FLOPs than the arm S: the shallow network (arm `shallow` of the meeting-network study, the forward chain of the equal-cost node with a linear head; `configs/tuned/t17_f_shallow_two.yaml`) tuned with the 25-trial protocol on Fashion-MNIST.
+- **Metrics and rule:** as H11 (a) and (b), with a margin of **10%** and **no re-tuning shift**; no accuracy condition. A comparison with the cheapest known alternative, not with the baseline; a margin of 10% was chosen because the exploratory estimate lies near it.
+- **Expectation recorded before the runs:** inconclusive or refuted at 0.885 (the exploratory gain there was -2.9%), a possible gain near 10% at 0.89: an unsupported verdict is the expected one.
+- **Limits stated in advance:** S is tuned on two selection seeds like every arm and is tuned for this dataset; S30 inherits A's hyperparameters (conservative for S30).
+- **Status:** pending (runs pending)
+- **Linked findings:** F-032, F-033, F-035; E-035, E-039
+- **Paper sections:** to be assigned
+
+## H13 (generated from F-035, F-021): on Fashion-MNIST S30 saves FLOPs also against Selective-Backprop tuned on the dataset
+
+- **Origin:** *generated from exploratory findings* (E-039: S30 against SBT, -50.2% and -52.9% on seeds 2500 to 2509; on MNIST H10 was supported, E-027). Added on 2026-11-29, before any `prereg-v4` seed has been run.
+- **Statement:** On the same 20 seeds, S30 needs fewer FLOPs than the arm SBT: Selective-Backprop as released (`sb_beta` 2.0, history 1,024, one-epoch priming; arm `sb`, `src/sb.py`) with the hyperparameters of tag `t17` on Fashion-MNIST (`configs/tuned/t17_f_sb_two.yaml`).
+- **Metrics and rule:** as H11 (a) and (b) with a margin of **15%**, **no re-tuning shift**, on the **uncached** FLOP count (every selection forward pass and the second forward pass charged, D-025); steps and the cached count are reported next to it and decide nothing.
+- **Expectation recorded before the runs:** a supported verdict, with a gain near 50% on the uncached count.
+- **Limits stated in advance:** FLOPs only, not wall-clock time; SBT keeps the highest accuracy in f1 and f2 (0.9015 against S30's 0.8968): H13 says nothing about accuracy.
+- **Status:** pending (runs pending)
+- **Linked findings:** F-021, F-025, F-035 (context); E-026, E-027, E-037, E-039
+- **Paper sections:** to be assigned
+
+## Roles of the groups of `prereg-v4` (D-034, `configs/prereg_v4_plan.yaml`)
+
+Seeds 2700 to 2719 in every group (paired), 3,000 steps, 7 groups, 140 runs. A (`t17_f_base_two`): reference of H11. S30: decides H11, H12 and H13. S (`t17_f_shallow_two`): reference of H12. SBT (`t17_f_sb_two`): reference of H13. A2 (`t18_f_base_two`): supplies the re-tuning shift of H11 and the noise floor; reported, it decides nothing else. S50 (`sel_frac` 0.5) and S20 (`sel_frac` 0.2, a replication of the plateau of F-033), both without warm-up and with A's hyperparameters: descriptive, they decide nothing.
+
 ---
 
 ## Hypothesis template (for new entries)

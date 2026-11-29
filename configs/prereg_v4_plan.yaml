@@ -1,0 +1,25 @@
+# prereg-v4 plan (decision D-034, DR-027): the confirmatory test of the selective backward pass at kept fraction 0.3 (S30, no warm-up) on
+# Fashion-MNIST. Read by scripts/run_final.py (--plan configs/prereg_v4_plan.yaml) and scripts/analyze_prereg4.py.
+# LOCKED by the tag prereg-v4 (to be created by the researcher on the lock commit): the lock commit adds H11, H12 and H13 to docs/HYPOTHESES.md and
+# the v1.4 additions to docs/METHOD.md and carries this tag. After it a change to the plan, configs/prereg_v4, the tuned configs it names, src,
+# docs/HYPOTHESES.md or docs/METHOD.md is post-hoc and needs a drift entry (run_final.py checks this against the tag).
+# Seeds 2700 to 2719 in every group (paired); 2720 to 2799 stay unused and are not added after any result.
+# Roles: reference = A (H11 reference: arm A tuned on Fashion-MNIST, t17); primary = S30 (H11, H12, H13); control = S (the tuned shallow network, H12
+# reference) and SBT (tuned Selective-Backprop, H13 reference), both of tag t17; shift = A2 (second tuning of A, t18), which defines the re-tuning
+# shift of H11; descriptive = reported, never decide a claim. The mapping hypothesis -> reference group is fixed by name in src/prereg4.py.
+# The locked tuned configs are listed one by one (not the folder configs/tuned) so that the tuning of the deep-MLP study (check C, tags t20 and t21),
+# which writes new files there, does not break the lock.
+horizon_steps: 3000
+seed_block: "2700-2719"
+out_dir: results/raw/prereg_v4
+lock_tag: prereg-v4
+locked_paths: [configs/prereg_v4_plan.yaml, configs/prereg_v4, configs/datasets/fmnist_targets.json, configs/tuned/t17_f_base_two.yaml, configs/tuned/t17_f_shallow_two.yaml, configs/tuned/t17_f_sb_two.yaml, configs/tuned/t18_f_base_two.yaml, src, docs/HYPOTHESES.md, docs/METHOD.md]
+shift_rule: max_gain
+groups:
+  - {name: A,    config: configs/tuned/t17_f_base_two.yaml,     seeds: "2700-2719", role: reference,   note: "arm A tuned on Fashion-MNIST (t17): reference of H11"}
+  - {name: S30,  config: configs/prereg_v4/S30.yaml,            seeds: "2700-2719", role: primary,     note: "selective backward, sel_frac 0.3, no warm-up, A's hyperparameters: H11, H12, H13"}
+  - {name: S,    config: configs/tuned/t17_f_shallow_two.yaml,  seeds: "2700-2719", role: control,     note: "the shallow network tuned (t17): reference of H12"}
+  - {name: SBT,  config: configs/tuned/t17_f_sb_two.yaml,       seeds: "2700-2719", role: control,     note: "Selective-Backprop as released, tuned on Fashion-MNIST (t17): reference of H13, uncached count"}
+  - {name: A2,   config: configs/tuned/t18_f_base_two.yaml,     seeds: "2700-2719", role: shift,       note: "arm A, second tuning (t18)"}
+  - {name: S50,  config: configs/prereg_v4/S50.yaml,            seeds: "2700-2719", role: descriptive, note: "selective backward, sel_frac 0.5, no warm-up"}
+  - {name: S20,  config: configs/prereg_v4/S20.yaml,            seeds: "2700-2719", role: descriptive, note: "selective backward, sel_frac 0.2, no warm-up: replication of the plateau of F-033"}
