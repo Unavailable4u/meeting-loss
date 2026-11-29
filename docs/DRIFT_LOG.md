@@ -243,3 +243,12 @@ Every time the work moves away from what the plan, hypotheses, or paper say, rec
 - Docs updated: [ ] PLAN  [ ] HYPOTHESES  [ ] METHOD  [ ] FINDINGS (the probe result is logged after the second probe)  [ ] LITERATURE  [ ] RISKS  [ ] CLAIMS  [ ] PAPER_DRAFT  [ ] FIGURES  [x] DECISIONS (D-033 amendment)  [x] notes (`deep-mlp-sgd.md`)  [x] CLAUDE.md (test count)
 - Experiments invalidated or needing rerun: none (the first probe is not invalidated: it remains the pre-written-rule result, and the extension is reported next to it). prereg-v4 is unaffected (the run and its analysis are finished; the lock covered the runs).
 
+## DR-030: Premise of check C measured at the tuned configs (new script `scripts/deep_grad_ratio.py`, test `tests/test_deep.py`)
+- Date: 2026-11-30
+- Trigger: change under `scripts/` and `tests/` (no change to `src/`, no change to a rule)
+- What changed: added a descriptive script that repeats the probe's gradient-norm measurement (steps 100 to 500 of a 500-step run, seeds 3100 and 3101, arm set to base) at the tuned lr, weight decay, activation, schedule and momentum of each c1 group. It was written after tuning (the tuned arms mostly chose tanh while the probe used relu) and before c1; its output was seen before c1 was run (the researcher ran it first, then c1).
+- Result: ratio 3.1 (A), 3.8 (A2), 4.0 (B), 3.3 (S), 0.69 (D; seeds 1.27 and 0.11): the premise (ratio at most 0.1) is not met at the tuned settings (E-042). The decision rules of c1 were not changed; the premise is reported as not met next to the c1 result, and the header "premise MET" of `run_deep.py` refers to the probe.
+- Why: to say what c1 tests, instead of assuming the probe's premise carries over to the tuned arms.
+- Decision recorded: none (descriptive); D-033 stays as written
+- Docs updated: [ ] PLAN  [ ] HYPOTHESES  [ ] METHOD  [x] FINDINGS (F-037)  [ ] LITERATURE  [ ] RISKS  [ ] CLAIMS  [ ] PAPER_DRAFT  [ ] FIGURES  [ ] DECISIONS  [x] notes (`deep-mlp-sgd.md`)  [x] CLAUDE.md (test count 495)
+- Experiments invalidated or needing rerun: none

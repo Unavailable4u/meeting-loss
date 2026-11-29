@@ -27,6 +27,9 @@ The exact-gradient control F' and SB are not run on the deep net (the note's min
 
 The depth probe measured the gradient-norm ratio with relu; tuning then chose tanh for most arms. `scripts/deep_grad_ratio.py` repeats the same measurement (500 steps, mean over steps 100 to 500, probe seeds 3100, 3101) at the tuned lr, weight decay, activation and schedule of every group of c1 that has a deep MLP, with the arm set to `base`. It decides nothing and changes no rule; it only tells how to read c1 if a tuned tanh network is not weak-backprop (ratio above 0.1). Output `results/processed/deep_grad_ratio.csv`. Run it before or after c1 (it does not touch c1 files).
 
+## c1 result (2026-11-30, E-042, F-037)
+S HOLDS (-43% / -47%), M HELPS (-34% / -27%, equal-cost node), B INCONCLUSIVE, D REFUTED (+130% / +83%). The premise was not met at the tuned settings (DR-030).
+
 ## Commands, in order (repository root; one at a time, each after the previous one has finished)
 Phase 0 (first probe done; the extended probe, 18 new runs, about 15 minutes):
 ```
