@@ -1,0 +1,77 @@
+tag c1: 6 groups, 60 runs; 0 already done, 60 to run (out dir results/raw/deep/c1)
+[1/60] done    A_s2800  (elapsed     288s)
+[2/60] done    B_s2800  (elapsed     289s)
+[3/60] done    A2_s2800  (elapsed     291s)
+[4/60] done    D_s2800  (elapsed     307s)
+[5/60] done    S_s2800  (elapsed     569s)
+[6/60] done    A_s2801  (elapsed     578s)
+[7/60] done    A2_s2801  (elapsed     599s)
+[8/60] done    M_s2800  (elapsed     804s)
+[9/60] done    B_s2801  (elapsed     849s)
+[10/60] done    D_s2801  (elapsed     867s)
+[11/60] done    S_s2801  (elapsed     876s)
+[12/60] done    A_s2802  (elapsed    1127s)
+[13/60] done    A2_s2802  (elapsed    1144s)
+[14/60] done    B_s2802  (elapsed    1156s)
+[15/60] done    M_s2801  (elapsed    1309s)
+[16/60] done    D_s2802  (elapsed    1414s)
+[17/60] done    S_s2802  (elapsed    1419s)
+[18/60] done    A_s2803  (elapsed    1591s)
+[19/60] done    M_s2802  (elapsed    1677s)
+[20/60] done    A2_s2803  (elapsed    1700s)
+[21/60] done    B_s2803  (elapsed    1705s)
+[22/60] done    D_s2803  (elapsed    1886s)
+[23/60] done    S_s2803  (elapsed    1967s)
+[24/60] done    A_s2804  (elapsed    2001s)
+[25/60] done    A2_s2804  (elapsed    2172s)
+[26/60] done    M_s2803  (elapsed    2236s)
+[27/60] done    B_s2804  (elapsed    2252s)
+[28/60] done    D_s2804  (elapsed    2298s)
+[29/60] done    S_s2804  (elapsed    2463s)
+[30/60] done    A_s2805  (elapsed    2543s)
+[31/60] done    A2_s2805  (elapsed    2592s)
+[32/60] done    B_s2805  (elapsed    2765s)
+[33/60] done    M_s2804  (elapsed    2785s)
+[34/60] done    D_s2805  (elapsed    2861s)
+[35/60] done    S_s2805  (elapsed    2896s)
+[36/60] done    A_s2806  (elapsed    3098s)
+[37/60] done    A2_s2806  (elapsed    3170s)
+[38/60] done    B_s2806  (elapsed    3205s)
+[39/60] done    M_s2805  (elapsed    3327s)
+[40/60] done    D_s2806  (elapsed    3400s)
+[41/60] done    S_s2806  (elapsed    3454s)
+[42/60] done    A_s2807  (elapsed    3610s)
+[43/60] done    A2_s2807  (elapsed    3687s)
+[44/60] done    M_s2806  (elapsed    3728s)
+[45/60] done    B_s2807  (elapsed    3742s)
+[46/60] done    D_s2807  (elapsed    3905s)
+[47/60] done    S_s2807  (elapsed    3979s)
+[48/60] done    A_s2808  (elapsed    4038s)
+[49/60] done    A2_s2808  (elapsed    4204s)
+[50/60] done    M_s2807  (elapsed    4270s)
+[51/60] done    B_s2808  (elapsed    4273s)
+[52/60] done    D_s2808  (elapsed    4340s)
+[53/60] done    S_s2808  (elapsed    4499s)
+[54/60] done    A_s2809  (elapsed    4571s)
+[55/60] done    A2_s2809  (elapsed    4644s)
+[56/60] done    B_s2809  (elapsed    4799s)
+[57/60] done    M_s2808  (elapsed    4814s)
+[58/60] done    D_s2809  (elapsed    4876s)
+[59/60] done    S_s2809  (elapsed    4930s)
+[60/60] done    M_s2809  (elapsed    5255s)
+
+Check C: deep plain MLP with SGD, depth 10, premise MET; targets 0.95 / 0.97; FLOPs to target, misses charged the full run
+group reach lo/hi final acc   GFLOPs lo/hi
+A     10/10 10/10      0.9725   132.4 / 307.6
+A2    10/10 10/10      0.9742   123.2 / 280.8
+B     10/10 10/10      0.9730   115.5 / 282.6
+D     10/10 6/10      0.9707   304.0 / 562.7
+S     10/10 10/10      0.9744    75.7 / 162.0
+M     10/10 10/10      0.9759    87.8 / 224.9
+
+Re-tuning shift of A (A2 against A, max_gain): 0.95: 6.9%, 0.97: 8.7%   (A2 against A:   -6.9% [-12,-2],   -8.7% [-16,-2])
+B against A:  -12.7% [-20,-6] |   -8.1% [-15,+2]  reached {0.95: 10, 0.97: 10}  ->  INCONCLUSIVE
+D against A (97.5%): +129.7% [+110,+147] |  +83.0% [+64,+101]  reached {0.95: 10, 0.97: 6}  | against B (97.5%): +163.2% [+137,+198] |  +99.1% [+80,+122]  ->  REFUTED
+S against A:  -42.8% [-46,-39] |  -47.3% [-50,-45]  reached {0.95: 10, 0.97: 10}  ->  HOLDS
+M against A:  -33.7% [-39,-29] |  -26.9% [-31,-21]  reached {0.95: 10, 0.97: 10}  ->  HELPS
+wrote results/processed/deep_c1.csv
