@@ -1,0 +1,47 @@
+depth probe: 24 runs, 24 to run (out dir results/raw/probe/deep)
+[1/24] done    depth 8 lr 0.01 seed 3100
+[2/24] done    depth 8 lr 0.03 seed 3100
+[3/24] done    depth 8 lr 0.1 seed 3100
+[4/24] done    depth 16 lr 0.01 seed 3100
+[5/24] done    depth 16 lr 0.03 seed 3100
+[6/24] done    depth 16 lr 0.1 seed 3100
+[7/24] done    depth 24 lr 0.01 seed 3100
+[8/24] done    depth 24 lr 0.03 seed 3100
+[9/24] done    depth 24 lr 0.1 seed 3100
+[10/24] done    depth 32 lr 0.01 seed 3100
+[11/24] done    depth 32 lr 0.03 seed 3100
+[12/24] done    depth 32 lr 0.1 seed 3100
+[13/24] done    depth 8 lr 0.01 seed 3101
+[14/24] done    depth 8 lr 0.03 seed 3101
+[15/24] done    depth 8 lr 0.1 seed 3101
+[16/24] done    depth 16 lr 0.01 seed 3101
+[17/24] done    depth 16 lr 0.03 seed 3101
+[18/24] done    depth 16 lr 0.1 seed 3101
+[19/24] done    depth 24 lr 0.01 seed 3101
+[20/24] done    depth 24 lr 0.03 seed 3101
+[21/24] done    depth 24 lr 0.1 seed 3101
+[22/24] done    depth 32 lr 0.01 seed 3101
+[23/24] done    depth 32 lr 0.03 seed 3101
+[24/24] done    depth 32 lr 0.1 seed 3101
+
+depth     lr reached 0.95  final acc   GFLOPs  ratio first/last
+    8   0.01 2/2             0.9641    211.0            0.2764
+    8   0.03 2/2             0.9728    115.1            1.6582
+    8    0.1 2/2             0.9684    121.5            2.1387
+   16   0.01 0/2             0.1102    685.6            0.0001
+   16   0.03 0/2             0.1080    685.6            0.0001
+   16    0.1 0/2             0.1042    685.6            0.0001
+   24   0.01 0/2             0.1102    987.6            0.0000
+   24   0.03 0/2             0.1080    987.6            0.0000
+   24    0.1 0/2             0.1040    987.6            0.0000
+   32   0.01 0/2             0.1102   1289.6            0.0000
+   32   0.03 0/2             0.1080   1289.6            0.0000
+   32    0.1 0/2             0.1042   1289.6            0.0000
+
+depth 8: reaches 0.95 in both seeds at lr 0.03, ratio 1.6582 (> 0.1)
+depth 16: does not reach 0.95 in both seeds at any learning rate
+depth 24: does not reach 0.95 in both seeds at any learning rate
+depth 32: does not reach 0.95 in both seeds at any learning rate
+
+DEPTH RULE: CHOSEN, PREMISE NOT MET: no depth has a gradient ratio of at most 0.1 while reaching 0.95; the deepest depth that reaches it; depth 8, premise NOT MET
+wrote /home/unavailable4u/projects/meeting-loss/configs/deep/depth.json; commit configs/deep/ before the sweeps. Tuned arms of depth 8: dp8_base dp8_deepsup dp8_meet dp8_sel30 dp8_mn_fwd
