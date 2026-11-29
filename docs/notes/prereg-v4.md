@@ -1,6 +1,6 @@
 # prereg-v4: confirming the selective backward pass at kept fraction 0.3 on Fashion-MNIST
 
-Status: built 2026-11-29, lock and runs pending | Type: confirmatory (D-015, D-034) | Plan: `configs/prereg_v4_plan.yaml` | Hypotheses: H11, H12, H13 (`docs/HYPOTHESES.md`) | Follows: F-035 (exploratory, setting study 2)
+Status: run 2026-11-29 (E-040, F-036): H11 supported, H12 refuted, H13 supported | Type: confirmatory (D-015, D-034) | Plan: `configs/prereg_v4_plan.yaml` | Hypotheses: H11, H12, H13 (`docs/HYPOTHESES.md`) | Follows: F-035 (exploratory, setting study 2)
 
 ## What is tested
 Whether S30 (selective backward pass, 30% of the rows by loss, no warm-up, A's Fashion-MNIST hyperparameters) reaches 0.885 and 0.89 validation accuracy with fewer FLOPs than the tuned baseline A on **fresh seeds** (2700 to 2719, 20 paired seeds), without losing accuracy (H11, primary), and whether it also beats the tuned one-hidden-layer network (H12) and Selective-Backprop tuned (H13). In setting study 2 S30 was -33% / -38% against A on 10 seeds, but the fraction was chosen after S20 failed, so the exploratory number is a selected one.

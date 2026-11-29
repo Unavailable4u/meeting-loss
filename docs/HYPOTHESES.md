@@ -138,7 +138,7 @@ Seeds 2300 to 2319 in every group (paired), 3,000 steps, 13 groups, 260 runs. A1
 - **Re-tuning shift (rule `max_gain`; `configs/prereg_v4_plan.yaml`):** at each target the largest reduction in mean FLOPs-to-target against A on these 20 seeds achieved by A2 (the second tuning of A on Fashion-MNIST, tag `t18`), from its paired change (0 if it is not below A); the gain of S30 must exceed it. The re-tuning is re-run on the new seeds. In setting study 1 the shift was 1.7% and 2.1%.
 - **Expectation recorded before the runs:** a supported verdict is expected, with a gain of 25% to 40% (the exploratory estimate, -33% and -38%, comes from a selected fraction and is likely optimistic); reach in about 20 of 20 seeds; final accuracy within +-0.3 points of A (exploratory: +0.11 points, interval -0.02 to +0.24). A gain below 15%, or a failure of the accuracy condition, would mean that the f2 estimate was an artifact of the selection of the fraction.
 - **Limits stated in advance:** Fashion-MNIST and this MLP only; the fraction 0.3 was chosen after seeing 0.2 fail; FLOPs, not wall-clock time; A's hyperparameters are used for S30 (tuning S30 itself gave a little more at 0.5 in f2: TS50, not tested here).
-- **Status:** pending (runs pending)
+- **Status:** supported (E-040, F-036: -32.2% and -37.3% against A, 20 of 20 seeds reach both targets, accuracy -0.0 points)
 - **Linked findings:** F-033, F-035 (exploratory context); E-036 to E-039
 - **Paper sections:** to be assigned
 
@@ -149,7 +149,7 @@ Seeds 2300 to 2319 in every group (paired), 3,000 steps, 13 groups, 260 runs. A1
 - **Metrics and rule:** as H11 (a) and (b), with a margin of **10%** and **no re-tuning shift**; no accuracy condition. A comparison with the cheapest known alternative, not with the baseline; a margin of 10% was chosen because the exploratory estimate lies near it.
 - **Expectation recorded before the runs:** inconclusive or refuted at 0.885 (the exploratory gain there was -2.9%), a possible gain near 10% at 0.89: an unsupported verdict is the expected one.
 - **Limits stated in advance:** S is tuned on two selection seeds like every arm and is tuned for this dataset; S30 inherits A's hyperparameters (conservative for S30).
-- **Status:** pending (runs pending)
+- **Status:** refuted (E-040, F-036: -3.6% and -6.1% against the shallow network; the intervals exclude a 10% gain)
 - **Linked findings:** F-032, F-033, F-035; E-035, E-039
 - **Paper sections:** to be assigned
 
@@ -160,7 +160,7 @@ Seeds 2300 to 2319 in every group (paired), 3,000 steps, 13 groups, 260 runs. A1
 - **Metrics and rule:** as H11 (a) and (b) with a margin of **15%**, **no re-tuning shift**, on the **uncached** FLOP count (every selection forward pass and the second forward pass charged, D-025); steps and the cached count are reported next to it and decide nothing.
 - **Expectation recorded before the runs:** a supported verdict, with a gain near 50% on the uncached count.
 - **Limits stated in advance:** FLOPs only, not wall-clock time; SBT keeps the highest accuracy in f1 and f2 (0.9015 against S30's 0.8968): H13 says nothing about accuracy.
-- **Status:** pending (runs pending)
+- **Status:** supported (E-040, F-036: -48.4% and -52.1% against Selective-Backprop, uncached)
 - **Linked findings:** F-021, F-025, F-035 (context); E-026, E-027, E-037, E-039
 - **Paper sections:** to be assigned
 

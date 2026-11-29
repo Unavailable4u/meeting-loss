@@ -226,3 +226,11 @@ Every time the work moves away from what the plan, hypotheses, or paper say, rec
 - Docs updated: [ ] PLAN  [x] HYPOTHESES (H11 to H13)  [x] METHOD (v1.4)  [ ] FINDINGS (no result yet)  [ ] LITERATURE  [ ] RISKS  [ ] CLAIMS (C-24 stays open)  [ ] PAPER_DRAFT  [ ] FIGURES  [x] DECISIONS (D-034)  [x] notes (`prereg-v4.md`)  [x] scripts/README.md  [x] CLAUDE.md
 - Experiments invalidated or needing rerun: none. The lock tag `prereg-v4` is created after this entry is committed.
 
+## DR-028: Status lines of H11, H12 and H13 updated after the runs of prereg-v4
+- Date: 2026-11-29
+- Trigger: `docs/HYPOTHESES.md` is a locked path of `prereg-v4`
+- What changed: before: the three `Status` lines read "pending (runs pending)". After: they carry the verdicts of E-040. No other line of `docs/HYPOTHESES.md` changed after the tag (`git diff prereg-v4 HEAD -- docs/HYPOTHESES.md` shows only the three Status lines).
+- Decision recorded: D-034
+- Docs updated: [x] HYPOTHESES (status)  [x] FINDINGS (F-036)  [x] EXPERIMENT_LOG (E-040)  [x] PLAN  [ ] CLAIMS (C-24 only if the researcher asks)
+- Experiments invalidated or needing rerun: none. All runs of E-040 were made before this edit, on the tagged commit.
+
