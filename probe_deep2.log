@@ -1,0 +1,53 @@
+depth probe: 42 runs, 18 to run (out dir results/raw/probe/deep)
+[1/18] done    depth 10 lr 0.01 seed 3100
+[2/18] done    depth 10 lr 0.03 seed 3100
+[3/18] done    depth 10 lr 0.1 seed 3100
+[4/18] done    depth 12 lr 0.01 seed 3100
+[5/18] done    depth 12 lr 0.03 seed 3100
+[6/18] done    depth 12 lr 0.1 seed 3100
+[7/18] done    depth 14 lr 0.01 seed 3100
+[8/18] done    depth 14 lr 0.03 seed 3100
+[9/18] done    depth 14 lr 0.1 seed 3100
+[10/18] done    depth 10 lr 0.01 seed 3101
+[11/18] done    depth 10 lr 0.03 seed 3101
+[12/18] done    depth 10 lr 0.1 seed 3101
+[13/18] done    depth 12 lr 0.01 seed 3101
+[14/18] done    depth 12 lr 0.03 seed 3101
+[15/18] done    depth 12 lr 0.1 seed 3101
+[16/18] done    depth 14 lr 0.01 seed 3101
+[17/18] done    depth 14 lr 0.03 seed 3101
+[18/18] done    depth 14 lr 0.1 seed 3101
+
+depth     lr reached 0.95  final acc   GFLOPs  ratio first/last
+    8   0.01 2/2             0.9641    211.0            0.2764
+    8   0.03 2/2             0.9728    115.1            1.6582
+    8    0.1 2/2             0.9684    121.5            2.1387
+   10   0.01 0/2             0.8266    459.1            0.0294
+   10   0.03 2/2             0.9652    267.8            0.0378
+   10    0.1 1/2             0.5328    374.9            1.5746
+   12   0.01 0/2             0.1102    534.6            0.0036
+   12   0.03 0/2             0.1080    534.6            0.0036
+   12    0.1 0/2             0.1042    534.6            0.0048
+   14   0.01 0/2             0.1102    610.1            0.0006
+   14   0.03 0/2             0.1080    610.1            0.0006
+   14    0.1 0/2             0.1042    610.1            0.0008
+   16   0.01 0/2             0.1102    685.6            0.0001
+   16   0.03 0/2             0.1080    685.6            0.0001
+   16    0.1 0/2             0.1042    685.6            0.0001
+   24   0.01 0/2             0.1102    987.6            0.0000
+   24   0.03 0/2             0.1080    987.6            0.0000
+   24    0.1 0/2             0.1040    987.6            0.0000
+   32   0.01 0/2             0.1102   1289.6            0.0000
+   32   0.03 0/2             0.1080   1289.6            0.0000
+   32    0.1 0/2             0.1042   1289.6            0.0000
+
+depth 8: reaches 0.95 in both seeds at lr 0.03, ratio 1.6582 (> 0.1)
+depth 10: reaches 0.95 in both seeds at lr 0.03, ratio 0.0378 (<= 0.1)
+depth 12: does not reach 0.95 in both seeds at any learning rate
+depth 14: does not reach 0.95 in both seeds at any learning rate
+depth 16: does not reach 0.95 in both seeds at any learning rate
+depth 24: does not reach 0.95 in both seeds at any learning rate
+depth 32: does not reach 0.95 in both seeds at any learning rate
+
+DEPTH RULE: CHOSEN: the smallest depth that reaches 0.95 with a gradient ratio of at most 0.1; depth 10, premise MET
+/home/unavailable4u/projects/meeting-loss/configs/deep/depth.json says depth 8 (premise NOT MET) but the rule now chooses depth 10; the depth is fixed once: rerun with --replace-depth to keep the old file as depth_first_rule.json and write the new one (DR-029)

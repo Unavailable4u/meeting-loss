@@ -1,0 +1,38 @@
+{
+ "depth": 8,
+ "lr": 0.03,
+ "premise_met": false,
+ "outcome": "CHOSEN, PREMISE NOT MET: no depth has a gradient ratio of at most 0.1 while reaching 0.95; the deepest depth that reaches it",
+ "seeds": [
+  3100,
+  3101
+ ],
+ "per_depth": {
+  "8": {
+   "reaches": true,
+   "lr": 0.03,
+   "ratio": 1.658220081165378,
+   "ratio_ok": false,
+   "flops": 115074662400.0
+  },
+  "16": {
+   "reaches": false,
+   "lr": null,
+   "ratio": null,
+   "ratio_ok": false
+  },
+  "24": {
+   "reaches": false,
+   "lr": null,
+   "ratio": null,
+   "ratio_ok": false
+  },
+  "32": {
+   "reaches": false,
+   "lr": null,
+   "ratio": null,
+   "ratio_ok": false
+  }
+ },
+ "rule": "exploratory/deep.py choose_depth"
+}
