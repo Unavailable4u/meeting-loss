@@ -1,0 +1,41 @@
+prereg-v4 (D-034): 20 paired seeds 2700 to 2719; targets (0.885, 0.89); 98.33% paired-bootstrap intervals (alpha 0.0167 = 0.05 / 3); shift rule max_gain
+run headers: fdb121f8a1b74875a0618219deff9f0c9f12b191|dirty=False x140
+
+H11: S30 versus A, margin 15%, shift rule, reach >= 80% of seeds at both targets, accuracy non-inferiority -0.3 points
+  target 0.885: -32.2 [-36.2, -27.3], shift 0.0%, cheaper in 20 of 20 seeds, S30 reached 20 of 20 -> supported
+  target 0.89: -37.3 [-41.5, -33.0], shift 2.7%, cheaper in 20 of 20 seeds, S30 reached 20 of 20 -> supported
+  final accuracy S30 minus A: -0.0 [-0.1, +0.1] points; non-inferior (lower end above -0.3): True
+  reach condition met: True
+  VERDICT H11: supported
+
+H12: S30 versus the tuned shallow network S, margin 10%, reach >= 80%
+  target 0.885: -3.6 [-7.8, +1.2], cheaper in 14 of 20 seeds, S30 reached 20 of 20 -> refuted
+  target 0.89: -6.1 [-9.3, -2.0], cheaper in 16 of 20 seeds, S30 reached 20 of 20 -> refuted
+  reach condition met: True
+  VERDICT H12: refuted
+
+H13: S30 versus the tuned Selective-Backprop SBT (uncached count), margin 15%, reach >= 80%
+  target 0.885: -48.4 [-52.2, -44.2], cheaper in 20 of 20 seeds, S30 reached 20 of 20 -> supported
+  target 0.89: -52.1 [-55.8, -48.3], cheaper in 20 of 20 seeds, S30 reached 20 of 20 -> supported
+  reach condition met: True
+  VERDICT H13: supported
+
+re-tuning shift of A (paired change of each further tuning against A, %): 0.885: A2 +2.0 -> shift 0.0; 0.89: A2 -2.7 -> shift 2.7
+noise floor (max / min of the mean FLOPs-to-target over A and A2): 0.885: 1.020, 0.89: 1.028
+
+descriptive (mean GFLOPs; reached of the seeds; change against A and against S30, %; final accuracy and its difference to A in points)
+     A   reference 0.885:   230.6 GFLOPs, reached 20/20, vs A              (reference), vs S30     +47.5 [+37.6, +56.8], acc 0.8962
+     A   reference 0.89:   300.8 GFLOPs, reached 20/20, vs A              (reference), vs S30     +59.6 [+49.4, +70.9], acc 0.8962
+   S30     primary 0.885:   156.4 GFLOPs, reached 20/20, vs A     -32.2 [-36.2, -27.3], vs S30                    (S30), acc 0.8961 (-0.0 [-0.1, +0.1] pts vs A)
+   S30     primary 0.89:   188.5 GFLOPs, reached 20/20, vs A     -37.3 [-41.5, -33.0], vs S30                    (S30), acc 0.8961 (-0.0 [-0.1, +0.1] pts vs A)
+     S     control 0.885:   162.3 GFLOPs, reached 20/20, vs A     -29.6 [-33.1, -25.7], vs S30        +3.8 [-1.2, +8.4], acc 0.8965 (+0.0 [-0.1, +0.1] pts vs A)
+     S     control 0.89:   200.8 GFLOPs, reached 20/20, vs A     -33.2 [-37.3, -29.0], vs S30       +6.5 [+2.1, +10.3], acc 0.8965 (+0.0 [-0.1, +0.1] pts vs A)
+   SBT     control 0.885:   303.0 GFLOPs, reached 20/20, vs A     +31.4 [+20.1, +42.9], vs S30    +93.7 [+79.1, +109.2], acc 0.9006 (+0.4 [+0.3, +0.6] pts vs A)
+   SBT     control 0.89:   393.5 GFLOPs, reached 20/20, vs A     +30.8 [+21.3, +40.5], vs S30   +108.7 [+93.3, +126.4], acc 0.9006 (+0.4 [+0.3, +0.6] pts vs A)
+    A2       shift 0.885:   235.3 GFLOPs, reached 20/20, vs A       +2.0 [-6.7, +10.6], vs S30     +50.4 [+39.1, +61.8], acc 0.8968 (+0.1 [-0.0, +0.2] pts vs A)
+    A2       shift 0.89:   292.7 GFLOPs, reached 20/20, vs A        -2.7 [-8.9, +3.3], vs S30     +55.2 [+46.9, +62.7], acc 0.8968 (+0.1 [-0.0, +0.2] pts vs A)
+   S50 descriptive 0.885:   171.3 GFLOPs, reached 20/20, vs A     -25.7 [-29.7, -21.2], vs S30       +9.5 [+4.9, +13.9], acc 0.8956 (-0.1 [-0.2, +0.0] pts vs A)
+   S50 descriptive 0.89:   212.1 GFLOPs, reached 20/20, vs A     -29.5 [-34.3, -24.3], vs S30      +12.5 [+7.9, +16.7], acc 0.8956 (-0.1 [-0.2, +0.0] pts vs A)
+   S20 descriptive 0.885:   216.5 GFLOPs, reached 20/20, vs A       -6.1 [-10.5, -1.4], vs S30     +38.4 [+31.9, +44.6], acc 0.8880 (-0.8 [-0.9, -0.7] pts vs A)
+   S20 descriptive 0.89:   256.0 GFLOPs, reached  4/20, vs A      -14.9 [-20.3, -9.6], vs S30     +35.8 [+30.7, +40.8], acc 0.8880 (-0.8 [-0.9, -0.7] pts vs A)
+wrote results/processed/prereg_v4.csv
