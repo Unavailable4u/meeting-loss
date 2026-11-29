@@ -23,6 +23,10 @@ The exact-gradient control F' and SB are not run on the deep net (the note's min
 ## Known risks
 1. SGD may not train the deeper nets in 3,000 steps with default initialization: the probe decides, and STOP is a result. 2. The depth rule picks the smallest depth with a small ratio; the effect of a method may differ at other depths. 3. Tuning noise on a harder objective may be large (16 to 27% on MNIST); A2 measures it. 4. Ten seeds and four comparisons: exploratory. 5. Coupled L2 weight decay under SGD differs from AdamW's decoupled decay.
 
+## Premise at the tuned configs (descriptive, added after tuning)
+
+The depth probe measured the gradient-norm ratio with relu; tuning then chose tanh for most arms. `scripts/deep_grad_ratio.py` repeats the same measurement (500 steps, mean over steps 100 to 500, probe seeds 3100, 3101) at the tuned lr, weight decay, activation and schedule of every group of c1 that has a deep MLP, with the arm set to `base`. It decides nothing and changes no rule; it only tells how to read c1 if a tuned tanh network is not weak-backprop (ratio above 0.1). Output `results/processed/deep_grad_ratio.csv`. Run it before or after c1 (it does not touch c1 files).
+
 ## Commands, in order (repository root; one at a time, each after the previous one has finished)
 Phase 0 (first probe done; the extended probe, 18 new runs, about 15 minutes):
 ```

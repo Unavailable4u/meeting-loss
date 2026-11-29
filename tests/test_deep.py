@@ -415,3 +415,14 @@ def test_replace_depth_keeps_the_first_choice(tmp_path, monkeypatch):
     assert new["depth"] == 12 and new["amended_from"]["depth"] == 8 and json.load(open(p / "depth_first_rule.json"))["depth"] == 8
     rp.main()                                                                  # equal choice: nothing to write, no second replacement
     assert json.load(open(p / "depth.json"))["depth"] == 12
+
+
+def test_grad_ratio_script_on_tuned_configs(fake_root, monkeypatch, tmp_path):
+    gr = load_script("deep_grad_ratio")
+    monkeypatch.setattr(deep, "ROOT", fake_root)
+    for t in fake_root.glob("configs/tuned/*.yaml"):                    # small, fast networks for the test
+        c = yaml.safe_load(t.read_text())
+        t.write_text(yaml.safe_dump({**c, "batch_size": 32, "width": 24}))
+    res = gr.ratios("c1", seeds=(1,), steps=40, data=_loaders())
+    assert set(res) == {"A", "A2", "B", "D", "S"} and all(np.isfinite(r["ratio"][0]) for r in res.values())
+    assert all(len(r["per_layer"]) == 8 for r in res.values())
