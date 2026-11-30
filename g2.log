@@ -1,0 +1,54 @@
+tag g2: 4 groups, 40 runs; 0 already done, 40 to run (out dir results/raw/setting/g2)
+[1/40] done    S20w0_s2900  (elapsed     268s)
+[2/40] done    R30_s2900  (elapsed     275s)
+[3/40] done    S30w100_s2900  (elapsed     279s)
+[4/40] done    S70_s2900  (elapsed     287s)
+[5/40] done    S20w0_s2901  (elapsed     527s)
+[6/40] done    S30w100_s2901  (elapsed     531s)
+[7/40] done    R30_s2901  (elapsed     544s)
+[8/40] done    S70_s2901  (elapsed     565s)
+[9/40] done    S20w0_s2902  (elapsed     785s)
+[10/40] done    S30w100_s2902  (elapsed     793s)
+[11/40] done    R30_s2902  (elapsed     804s)
+[12/40] done    S70_s2902  (elapsed     835s)
+[13/40] done    S20w0_s2903  (elapsed    1042s)
+[14/40] done    S30w100_s2903  (elapsed    1048s)
+[15/40] done    R30_s2903  (elapsed    1063s)
+[16/40] done    S70_s2903  (elapsed    1105s)
+[17/40] done    S20w0_s2904  (elapsed    1297s)
+[18/40] done    S30w100_s2904  (elapsed    1304s)
+[19/40] done    R30_s2904  (elapsed    1326s)
+[20/40] done    S70_s2904  (elapsed    1375s)
+[21/40] done    S20w0_s2905  (elapsed    1556s)
+[22/40] done    S30w100_s2905  (elapsed    1563s)
+[23/40] done    R30_s2905  (elapsed    1586s)
+[24/40] done    S70_s2905  (elapsed    1649s)
+[25/40] done    S20w0_s2906  (elapsed    1812s)
+[26/40] done    S30w100_s2906  (elapsed    1821s)
+[27/40] done    R30_s2906  (elapsed    1854s)
+[28/40] done    S70_s2906  (elapsed    1933s)
+[29/40] done    S20w0_s2907  (elapsed    2065s)
+[30/40] done    S30w100_s2907  (elapsed    2084s)
+[31/40] done    R30_s2907  (elapsed    2118s)
+[32/40] done    S70_s2907  (elapsed    2207s)
+[33/40] done    S20w0_s2908  (elapsed    2324s)
+[34/40] done    S30w100_s2908  (elapsed    2343s)
+[35/40] done    R30_s2908  (elapsed    2378s)
+[36/40] done    S70_s2908  (elapsed    2476s)
+[37/40] done    S20w0_s2909  (elapsed    2580s)
+[38/40] done    S30w100_s2909  (elapsed    2598s)
+[39/40] done    R30_s2909  (elapsed    2637s)
+[40/40] done    S70_s2909  (elapsed    2734s)
+
+Setting study 3b, tag g2 (dataset cifar10; targets 0.53 / 0.535; seeds paired with g1; FLOPs to target, misses charged the full run)
+group    reach lo/hi final acc             vs A (pts)     FLOPs vs A lo               hi  verdict
+Re-tuning shift of A (A2 against A, max_gain): 0.53: 9.2%, 0.535: 13.9%
+S20w0    0/10 0/10      0.1012 -43.79 [-44.12,-43.46]   -15.2% [-20,-10]  -28.9% [-34,-24]  FAILS TO REACH
+S30w100  0/10 0/10      0.4178 -12.13 [-12.50,-11.75]    -5.9% [-11,-0]  -21.1% [-27,-15]  FAILS TO REACH
+R30      0/10 0/10      0.5006  -3.85 [-4.22,-3.47]    -7.6% [-13,-2]  -22.5% [-28,-17]  FAILS TO REACH
+S70      1/10 0/10      0.5233  -1.58 [-1.96,-1.20]   +20.5% [+12,+29]   +2.5% [-5,+10]  FAILS TO REACH
+
+NO SELECTIVE VARIANT HOLDS
+selection or rows: R30 minus S30 +15.76 points [+14.56, +16.89] -> LOSS SELECTION LOWERS ACCURACY
+trend (mean final accuracy by kept fraction): S20w0 (0.2) 0.1012  S30 (0.3) 0.3430  S50 (0.5) 0.4762  S70 (0.7) 0.5233  A (1.0) 0.5391 -> MONOTONE IN THE FRACTION
+wrote results/processed/setting_g2.csv
