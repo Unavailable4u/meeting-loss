@@ -1,0 +1,144 @@
+tag g1: 11 groups, 110 runs; 0 already done, 110 to run (out dir results/raw/setting/g1)
+[1/110] done    S30_s2900  (elapsed     270s)
+[2/110] done    A_s2900  (elapsed     280s)
+[3/110] done    A2_s2900  (elapsed     282s)
+[4/110] done    S_s2900  (elapsed     374s)
+[5/110] done    S50_s2900  (elapsed     536s)
+[6/110] done    TS30_s2900  (elapsed     542s)
+[7/110] done    D_s2900  (elapsed     660s)
+[8/110] done    B_s2900  (elapsed     804s)
+[9/110] done    SBT_s2900  (elapsed     810s)
+[10/110] done    M1m_s2900  (elapsed     912s)
+[11/110] done    A_s2901  (elapsed    1082s)
+[12/110] done    A2_s2901  (elapsed    1090s)
+[13/110] done    M1f_s2900  (elapsed    1132s)
+[14/110] done    S_s2901  (elapsed    1272s)
+[15/110] done    S30_s2901  (elapsed    1337s)
+[16/110] done    S50_s2901  (elapsed    1361s)
+[17/110] done    TS30_s2901  (elapsed    1387s)
+[18/110] done    D_s2901  (elapsed    1621s)
+[19/110] done    B_s2901  (elapsed    1633s)
+[20/110] done    M1m_s2901  (elapsed    1752s)
+[21/110] done    SBT_s2901  (elapsed    1794s)
+[22/110] done    A_s2902  (elapsed    1911s)
+[23/110] done    A2_s2902  (elapsed    2018s)
+[24/110] done    M1f_s2901  (elapsed    2101s)
+[25/110] done    S_s2902  (elapsed    2161s)
+[26/110] done    S30_s2902  (elapsed    2170s)
+[27/110] done    S50_s2902  (elapsed    2297s)
+[28/110] done    TS30_s2902  (elapsed    2372s)
+[29/110] done    D_s2902  (elapsed    2452s)
+[30/110] done    B_s2902  (elapsed    2584s)
+[31/110] done    SBT_s2902  (elapsed    2685s)
+[32/110] done    M1m_s2902  (elapsed    2739s)
+[33/110] done    A_s2903  (elapsed    2867s)
+[34/110] done    M1f_s2902  (elapsed    2927s)
+[35/110] done    A2_s2903  (elapsed    2951s)
+[36/110] done    S_s2903  (elapsed    3114s)
+[37/110] done    S30_s2903  (elapsed    3145s)
+[38/110] done    S50_s2903  (elapsed    3229s)
+[39/110] done    TS30_s2903  (elapsed    3231s)
+[40/110] done    D_s2903  (elapsed    3515s)
+[41/110] done    B_s2903  (elapsed    3584s)
+[42/110] done    M1m_s2903  (elapsed    3702s)
+[43/110] done    SBT_s2903  (elapsed    3805s)
+[44/110] done    A_s2904  (elapsed    3931s)
+[45/110] done    A2_s2904  (elapsed    4046s)
+[46/110] done    M1f_s2903  (elapsed    4127s)
+[47/110] done    S30_s2904  (elapsed    4266s)
+[48/110] done    S_s2904  (elapsed    4274s)
+[49/110] done    S50_s2904  (elapsed    4386s)
+[50/110] done    TS30_s2904  (elapsed    4466s)
+[51/110] done    D_s2904  (elapsed    4641s)
+[52/110] done    B_s2904  (elapsed    4736s)
+[53/110] done    M1m_s2904  (elapsed    4943s)
+[54/110] done    SBT_s2904  (elapsed    4956s)
+[55/110] done    A_s2905  (elapsed    5080s)
+[56/110] done    M1f_s2904  (elapsed    5261s)
+[57/110] done    A2_s2905  (elapsed    5291s)
+[58/110] done    S30_s2905  (elapsed    5410s)
+[59/110] done    S_s2905  (elapsed    5424s)
+[60/110] done    S50_s2905  (elapsed    5603s)
+[61/110] done    TS30_s2905  (elapsed    5627s)
+[62/110] done    D_s2905  (elapsed    5785s)
+[63/110] done    B_s2905  (elapsed    5955s)
+[64/110] done    SBT_s2905  (elapsed    6082s)
+[65/110] done    M1m_s2905  (elapsed    6101s)
+[66/110] done    A_s2906  (elapsed    6305s)
+[67/110] done    M1f_s2905  (elapsed    6399s)
+[68/110] done    A2_s2906  (elapsed    6425s)
+[69/110] done    S_s2906  (elapsed    6562s)
+[70/110] done    S30_s2906  (elapsed    6641s)
+[71/110] done    S50_s2906  (elapsed    6737s)
+[72/110] done    TS30_s2906  (elapsed    6756s)
+[73/110] done    D_s2906  (elapsed    7003s)
+[74/110] done    B_s2906  (elapsed    7088s)
+[75/110] done    M1m_s2906  (elapsed    7223s)
+[76/110] done    SBT_s2906  (elapsed    7237s)
+[77/110] done    A_s2907  (elapsed    7437s)
+[78/110] done    A2_s2907  (elapsed    7563s)
+[79/110] done    M1f_s2906  (elapsed    7616s)
+[80/110] done    S_s2907  (elapsed    7701s)
+[81/110] done    S30_s2907  (elapsed    7774s)
+[82/110] done    S50_s2907  (elapsed    7897s)
+[83/110] done    TS30_s2907  (elapsed    7950s)
+[84/110] done    D_s2907  (elapsed    8135s)
+[85/110] done    B_s2907  (elapsed    8238s)
+[86/110] done    SBT_s2907  (elapsed    8377s)
+[87/110] done    M1m_s2907  (elapsed    8422s)
+[88/110] done    A_s2908  (elapsed    8581s)
+[89/110] done    A2_s2908  (elapsed    8749s)
+[90/110] done    M1f_s2907  (elapsed    8780s)
+[91/110] done    S_s2908  (elapsed    8927s)
+[92/110] done    S30_s2908  (elapsed    8946s)
+[93/110] done    S50_s2908  (elapsed    9118s)
+[94/110] done    TS30_s2908  (elapsed    9147s)
+[95/110] done    D_s2908  (elapsed    9330s)
+[96/110] done    B_s2908  (elapsed    9492s)
+[97/110] done    M1m_s2908  (elapsed    9657s)
+[98/110] done    SBT_s2908  (elapsed    9669s)
+[99/110] done    A_s2909  (elapsed    9866s)
+[100/110] done    M1f_s2908  (elapsed    9992s)
+[101/110] done    A2_s2909  (elapsed   10034s)
+[102/110] done    S_s2909  (elapsed   10176s)
+[103/110] done    S30_s2909  (elapsed   10233s)
+[104/110] done    S50_s2909  (elapsed   10360s)
+[105/110] done    TS30_s2909  (elapsed   10402s)
+[106/110] done    D_s2909  (elapsed   10623s)
+[107/110] done    B_s2909  (elapsed   10730s)
+[108/110] done    M1m_s2909  (elapsed   10906s)
+[109/110] done    SBT_s2909  (elapsed   10909s)
+[110/110] done    M1f_s2909  (elapsed   11199s)
+
+Setting study, tag g1 (dataset cifar10; targets 0.53 / 0.535; FLOPs to target, misses charged the full run)
+group reach lo/hi final acc   GFLOPs lo/hi
+A     10/10 9/10      0.5391   944.0 /1126.0
+A2    10/10 10/10      0.5420   857.6 / 969.0
+S     10/10 10/10      0.5399   867.9 / 948.8
+S30   0/10 0/10      0.3430   872.2 / 872.2
+S50   0/10 0/10      0.4762  1010.6 /1010.6
+TS30  0/10 0/10      0.4520   872.2 / 872.2
+SBT   0/10 0/10      0.2861  3110.6 /3110.6
+D     10/10 10/10      0.5386   971.1 /1093.8
+B     10/10 10/10      0.5509   759.1 / 845.8
+M1m   0/10 0/10      0.5142  1226.0 /1226.0
+M1f   8/10 1/10      0.5312  1185.7 /1328.3
+
+Re-tuning shift of A (A2 against A, max_gain): 0.53: 9.2%, 0.535: 13.9%   (A2 against A:   -9.2% [-15,-3],  -13.9% [-20,-7])
+S30 against A:   -7.6% [-13,-2] |  -22.5% [-28,-17]  reached {0.53: 0, 0.535: 0}  accuracy -19.61 pts [-20.80,-18.44]  ->  FAILS TO REACH
+S50 against A:   +7.0% [+1,+14] |  -10.3% [-16,-4]  reached {0.53: 0, 0.535: 0}  accuracy -6.29 pts [-6.74,-5.84]  ->  FAILS TO REACH
+TS30 against A:   -7.6% [-13,-2] |  -22.5% [-28,-17]  reached {0.53: 0, 0.535: 0}  accuracy -8.71 pts [-9.07,-8.38]  ->  FAILS TO REACH
+D against A:   +2.9% [-4,+9] |   -2.9% [-8,+3]  reached {0.53: 10, 0.535: 10}  accuracy -0.05 pts [-0.37,+0.27]  ->  NO HELP
+B against A:  -19.6% [-24,-14] |  -24.9% [-32,-17]  reached {0.53: 10, 0.535: 10}  accuracy +1.18 pts [+0.88,+1.48]  ->  HELPS
+S30 against SBT:  -72.0% [-72,-72] |  -72.0% [-72,-72]  ->  HOLDS
+
+Study 1b groups (FLOPs change against A and against S)
+group  reach .97/.975 final acc     FLOPs .97 vs A / vs S    FLOPs .975 vs A / vs S  verdict
+A          10/10 9/10    0.5391  (reference)
+S         10/10 10/10    0.5399  (reference)
+M1m         0/10 0/10    0.5142   +29.9% [+22,+38] /  +41.3% [+37,+46]    +8.9% [+1,+17] /  +29.2% [+25,+34]  FAILS
+M1f         8/10 1/10    0.5312   +25.6% [+16,+36] /  +36.6% [+26,+47]   +18.0% [+9,+27] /  +40.0% [+32,+47]  UNCLEAR
+
+shallow: WORSE
+readout: {'verdict': 'FORWARD BETTER', 'fwd_minus_match': 0.010800000000000143}
+wrote results/processed/setting_g1.csv
