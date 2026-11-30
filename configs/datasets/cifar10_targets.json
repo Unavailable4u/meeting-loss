@@ -1,0 +1,19 @@
+{
+ "dataset": "cifar10",
+ "targets": [
+  0.53,
+  0.535
+ ],
+ "plateau": 0.54044,
+ "seeds": [
+  3000,
+  3001,
+  3002
+ ],
+ "per_seed": [
+  0.54044,
+  0.54248,
+  0.539
+ ],
+ "rule": "src/datasets.py"
+}
