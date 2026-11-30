@@ -217,3 +217,93 @@ def test_g1_runner_end_to_end_on_a_tiny_run(g1_root, tmp_path, monkeypatch):
     rs.analyze("g1", out, specs)
     text = (tmp_path / "results" / "processed" / "setting_g1.csv").read_text()
     assert text.startswith("group,") and "TS30" in text and "acc_vs_A_pts" in text and "M1f" in text
+
+
+# ------------------------------------------------------------------ tag g2 (setting study 3b, D-036)
+def test_g2_plan_and_configs(g1_root):
+    specs = st.group_specs("g2")
+    assert [s["name"] for s in specs] == ["S20w0", "S30w100", "R30", "S70"] and len(specs) * 10 == 40
+    assert {s["seeds"] for s in specs} == {tuple(range(2900, 2910))} and st.tag_spec("g2")["seeds"] == st.tag_spec("g1")["seeds"]
+    c = {s["name"]: st.build_config(s, "g2") for s in specs}
+    assert all(v["arm"] == "selective" and v["dataset"] == "cifar10" for v in c.values())
+    assert (c["S20w0"]["sel_frac"], c["S20w0"]["sel_warmup"], c["S20w0"]["sel_mode"]) == (0.2, 0, "top")
+    assert (c["S30w100"]["sel_frac"], c["S30w100"]["sel_warmup"]) == (0.3, 100)
+    assert (c["R30"]["sel_frac"], c["R30"]["sel_warmup"], c["R30"]["sel_mode"]) == (0.3, 0, "random")
+    assert (c["S70"]["sel_frac"], c["S70"]["sel_mode"]) == (0.7, "top")
+    a = st.build_config({"name": "A", "seeds": (1,)}, "g1")
+    for v in c.values():                                                                # A's hyperparameters, nothing else
+        for k in ("lr", "wd", "act", "lr_schedule"):
+            assert v[k] == a[k]
+    assert len({v["stage"] for v in c.values()}) == 4 and c["R30"]["stage"] == "set-g2-R30" and st.config_path("g2", "R30").name == "g2_R30.yaml"
+    assert st.tuned_path("g2", "S70") == "configs/tuned/t22_g_base_two.yaml" and st.targets_of("g2") == (0.5, 0.505)
+    assert len(st.group_specs("g1")) == 11                                              # g1 unchanged
+
+
+def _g2_scores(rng, tg, means, reach=None, acc=None):
+    reach, acc = reach or {}, acc or {}
+    out = {}
+    for n, m in means.items():
+        g = _score(rng, m, tg, acc=acc.get(n, 0.54), reach=reach.get(n, 10))
+        out[n] = g
+    return out
+
+
+def test_g2_analysis_readings():
+    rng = np.random.default_rng(2)
+    tg = (0.5, 0.505)
+    base = dict(A=100, A2=97, S30=100, S50=100, S20w0=100, S30w100=100, R30=100, S70=100)
+    # nothing works: every variant reaches little and ends low; random rows end above loss-selected rows
+    sc = _g2_scores(rng, tg, base, reach=dict(S20w0=0, S30w100=0, R30=2, S70=3, S30=0, S50=0),
+                    acc=dict(A=0.54, A2=0.54, S30=0.34, S50=0.47, S20w0=0.30, S30w100=0.36, R30=0.40, S70=0.50))
+    res = st.analyze_g2(sc, tg, n_boot=300)
+    v = {n: q["verdict"] for n, q in res["variants"].items()}
+    assert list(v) == ["S20w0", "S30w100", "R30", "S70"] and v["S20w0"] == "FAILS TO REACH" and v["S70"] == "FAILS TO REACH"
+    assert res["selective"] == "NO SELECTIVE VARIANT HOLDS" and res["rows"]["verdict"] == "LOSS SELECTION LOWERS ACCURACY"
+    assert res["trend"]["verdict"] == "MONOTONE IN THE FRACTION" and not res["void"]   # S20w0 0.30 < S30 0.34 < S50 0.47 < S70 0.50 < A 0.54
+    sc_b = _g2_scores(rng, tg, base, acc=dict(A=0.54, A2=0.54, S30=0.34, S50=0.47, S20w0=0.40, S30w100=0.36, R30=0.40, S70=0.50))
+    assert st.analyze_g2(sc_b, tg, n_boot=100)["trend"]["verdict"] == "NOT MONOTONE"      # S20w0 above S30
+
+
+def test_g2_trend_and_holds():
+    rng = np.random.default_rng(3)
+    tg = (0.5, 0.505)
+    base = dict(A=100, A2=97, S30=100, S50=100, S20w0=100, S30w100=100, R30=100, S70=55)
+    sc = _g2_scores(rng, tg, base, acc=dict(A=0.54, A2=0.54, S30=0.34, S50=0.47, S20w0=0.30, S30w100=0.36, R30=0.34, S70=0.535))
+    res = st.analyze_g2(sc, tg, n_boot=300)
+    assert res["variants"]["S70"]["verdict"] == "HOLDS" and res["selective"] == "ANY SELECTIVE VARIANT HOLDS: S70"
+    assert res["trend"]["verdict"] == "MONOTONE IN THE FRACTION" and res["rows"]["verdict"] == "FEWER ROWS, NOT SELECTION"
+    # random rows alone holding is named as such; loss selection helps when random rows end lower
+    sc2 = _g2_scores(rng, tg, {**base, "S70": 100, "R30": 50}, acc=dict(A=0.54, A2=0.54, S30=0.45, S50=0.47, S20w0=0.30, S30w100=0.36, R30=0.34, S70=0.5))
+    r2 = st.analyze_g2(sc2, tg, n_boot=300)
+    assert r2["selective"] == "RANDOM ROWS HOLD (R30 alone)" and r2["rows"]["verdict"] == "LOSS SELECTION HELPS"
+    # A that fails to reach voids the comparison
+    sc3 = _g2_scores(rng, tg, base, reach=dict(A=4))
+    r3 = st.analyze_g2(sc3, tg, n_boot=100)
+    assert r3["void"] and all(q["verdict"] == "VOID (A fails to reach)" for q in r3["variants"].values())
+    text = st.report_g2(sc, res, "g2")
+    assert "S70" in text and "selection or rows: R30 minus S30" in text and "trend (mean final accuracy" in text and "tag g2" in text
+
+
+def test_g2_runner_end_to_end_on_a_tiny_run(g1_root, tmp_path, monkeypatch):
+    import src.data as data
+    rs = load_script("run_setting")
+    monkeypatch.setattr(rs.st, "ROOT", g1_root)
+    monkeypatch.setattr(data, "get_data", lambda batch_size, seed, **kw: _loaders())
+    from src.final import run_final_job
+    runner = lambda cfg, dev: run({**cfg, "max_steps": 60, "eval_every": 10, "batch_size": 32, "sb_history": 64, "sb_prime_steps": 10}, dev)
+    seeds = (1, 2)
+    g1_specs = [s for s in st.group_specs("g1", seeds=seeds) if s["name"] in st.G2_REFS]
+    rs.ensure_configs("g1", g1_specs, write=True)
+    out1, out2 = tmp_path / "g1", tmp_path / "g2"
+    for job in rs.make_jobs("g1", g1_specs, out1):
+        assert run_final_job(job, "cpu", runner=runner) == "done"
+    specs = st.group_specs("g2", seeds=seeds)
+    rs.ensure_configs("g2", specs, write=True)
+    jobs = rs.make_jobs("g2", specs, out2)
+    assert len(jobs) == 8 and jobs[0].group == "S20w0"
+    for job in jobs:
+        assert run_final_job(job, "cpu", runner=runner) == "done"
+    monkeypatch.chdir(tmp_path)
+    rs.analyze("g2", out2, specs, refs_dir=out1)
+    text = (tmp_path / "results" / "processed" / "setting_g2.csv").read_text()
+    assert text.startswith("group,") and "R30" in text and "S70" in text

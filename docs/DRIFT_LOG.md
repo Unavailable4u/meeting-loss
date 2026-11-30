@@ -261,3 +261,12 @@ Every time the work moves away from what the plan, hypotheses, or paper say, rec
 - Decision recorded: D-035
 - Docs updated: [x] PLAN  [ ] HYPOTHESES  [ ] METHOD  [ ] FINDINGS  [ ] LITERATURE  [ ] RISKS  [ ] CLAIMS  [ ] PAPER_DRAFT  [ ] FIGURES  [x] DECISIONS (D-035)  [x] notes (`setting-cifar-mlp.md`)  [x] CLAUDE.md (test count 528)  [x] scripts/README.md
 - Experiments invalidated or needing rerun: none expected. The full suite passes (528 tests) and the MNIST and Fashion-MNIST paths are checked by the existing tests; **run `scripts/verify_regression.py --new-log` once on real MNIST after applying the patch** (the data loader and the model constructors changed).
+
+## DR-032: Setting study 3b built (tag g2: `exploratory/setting.py`, `scripts/run_setting.py`, `tests/test_cifar.py`)
+- Date: 2026-12-01
+- Trigger: new analysis code and a new tag (no change under `src/`)
+- What changed: tag g2 with four groups (S20w0, S30w100, R30, S70) and its three pre-written readings; the runner reads the references from the g1 runs as it does for f2 from f1; f1, f2 and g1 are unchanged (tests).
+- Why: D-036.
+- Decision recorded: D-036
+- Docs updated: [x] PLAN  [ ] HYPOTHESES  [ ] METHOD  [ ] FINDINGS  [ ] LITERATURE  [ ] RISKS  [ ] CLAIMS  [ ] PAPER_DRAFT  [ ] FIGURES  [x] DECISIONS (D-036)  [x] notes  [x] CLAUDE.md (test count 532)  [x] scripts/README.md
+- Experiments invalidated or needing rerun: none

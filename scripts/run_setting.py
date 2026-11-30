@@ -1,6 +1,6 @@
 """Setting study (docs/notes/setting-fmnist.md, D-031, DR-024). Exploratory (D-015). Nothing here is a method claim.
 
-Registered tags: f1, f2 and g1 (CIFAR-10 on flattened pixels, setting study 3: groups A, A2, S, S30, S50, TS30, SBT, D, B, M1m, M1f, seeds 2900-2909, tuning tags t22 and t23; exploratory/setting.py TAGS; f2 = setting study 2, the selective-arm follow-up on the same seeds, compared with the f1 runs): Fashion-MNIST, groups A, A2, S, S20, SBT, D, B, M1m, M1f, M1t, M2m, M3m, M3f on seeds
+Registered tags: f1, f2, g1 and g2 (g2 = four selective variants on the g1 seeds, compared with the g1 runs; CIFAR-10 on flattened pixels, setting study 3: groups A, A2, S, S30, S50, TS30, SBT, D, B, M1m, M1f, seeds 2900-2909, tuning tags t22 and t23; exploratory/setting.py TAGS; f2 = setting study 2, the selective-arm follow-up on the same seeds, compared with the f1 runs): Fashion-MNIST, groups A, A2, S, S20, SBT, D, B, M1m, M1f, M1t, M2m, M3m, M3f on seeds
 2500-2509, each at the tuned config of the tuning tags t17 (every arm) and t18 (second tuning of A).
 
 Order (full commands in the note):
@@ -116,13 +116,14 @@ def analyze(tag, out_dir, specs, refs_dir=None):
     targets = st.targets_of(tag)
     scores = {s["name"]: st.load_group(out_dir, tag, s) for s in specs}
     refs_from = st.tag_spec(tag).get("refs_from")
-    if refs_from:                                   # f2: the references are the f1 runs (same seeds)
+    if refs_from:                                   # f2, g2: the references are the runs of f1 / g1 (same seeds)
+        g2 = st.tag_spec(tag).get("groups") == "g2"
         refs_dir = refs_dir or pathlib.Path("results/raw/setting") / refs_from
         ref_specs = {s["name"]: s for s in st.group_specs(refs_from)}
-        for n in st.F2_REFS:
+        for n in (st.G2_REFS if g2 else st.F2_REFS):
             scores[n] = st.load_group(refs_dir, refs_from, {**ref_specs[n], "seeds": specs[0]["seeds"]})
-        res = st.analyze_f2(scores, targets)
-        print("\n" + st.report_f2(scores, res, tag))
+        res = st.analyze_g2(scores, targets) if g2 else st.analyze_f2(scores, targets)
+        print("\n" + (st.report_g2 if g2 else st.report_f2)(scores, res, tag))
         write_csv_f2(scores, res, targets, f"results/processed/setting_{tag}.csv")
         return
     res = st.analyze(scores, targets, tag=tag)
@@ -132,7 +133,7 @@ def analyze(tag, out_dir, specs, refs_dir=None):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--tag", required=True, help="f1 (13 groups), f2 (the selective-arm follow-up; needs the f1 runs) or g1 (CIFAR-10 flattened pixels, 11 groups)")
+    ap.add_argument("--tag", required=True, help="f1 (13 groups), f2 (the selective-arm follow-up; needs the f1 runs) g1 (CIFAR-10 flattened pixels, 11 groups) or g2 (its selective follow-up; needs the g1 runs)")
     ap.add_argument("--seeds", nargs="+", type=int, default=None, help="only with --smoke")
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--threads", type=int, default=1)
@@ -148,7 +149,7 @@ def main():
 
     if args.tag not in st.TAGS and not args.tag.startswith("smoke"):
         sys.exit(f"unknown tag {args.tag!r}: register it in exploratory/setting.py TAGS and in docs/notes first")
-    tag = args.tag if args.tag in st.TAGS else ("g1" if "g1" in args.tag else "f2" if "f2" in args.tag else "f1")
+    tag = args.tag if args.tag in st.TAGS else ("g2" if "g2" in args.tag else "g1" if "g1" in args.tag else "f2" if "f2" in args.tag else "f1")
     default_out = pathlib.Path("results/raw/setting") / args.tag
     out_dir = pathlib.Path(args.out_dir) if args.out_dir else default_out
     if args.smoke:
