@@ -13,7 +13,7 @@ old one.
 """
 import torch.nn as nn
 
-from src.datasets import input_dim
+from src.datasets import DATASETS, input_dim
 from src.meetnet import MN_ARMS, build_model
 from src.model import MEET_ARMS, MeetNet, _act
 
@@ -71,6 +71,9 @@ def make_model(cfg):
     """The network of a config: the meeting network for the `mn_*` and `shallow` arms, the deep MLP when `depth` is set, else MeetNet."""
     if cfg["arm"] in MN_ARMS:
         return build_model(cfg)
+    if DATASETS.get(cfg.get("dataset", "mnist"), {}).get("arch") == "conv":          # setting study h1 (D-037): the small CNN
+        from src.convnet import ConvNet
+        return ConvNet(arm=cfg["arm"], channels=cfg.get("conv_channels", 8), act=cfg.get("act", "relu"))
     if "depth" in cfg:
         return DeepMLP(arm=cfg["arm"], depth=cfg["depth"], width=cfg.get("width", DEFAULT_WIDTH), act=cfg.get("act", "relu"), d_in=input_dim(cfg))
     return MeetNet(arm=cfg["arm"], act=cfg.get("act", "relu"), d_in=input_dim(cfg))

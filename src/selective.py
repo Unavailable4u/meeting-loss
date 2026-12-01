@@ -117,6 +117,8 @@ def selective_step(model, x, y, cfg, step, k=None, frac=None, stats=None):
     Returns (mean loss over the full batch, number of rows back-propagated, selected indices or None).
     Optional: k (number of rows, overrides everything), frac (current kept fraction of a schedule), stats (a dict that
     receives the number of correct predictions and rows of the full batch)."""
+    if hasattr(model, "ops"):                        # the small CNN of setting study h1 (src/convnet.py)
+        return _selective_step_conv(model, x, y, cfg, step, k, frac, stats)
     if hasattr(model, "linears"):                    # the deep MLP of check C (src/deepnet.py): any number of layers
         return _selective_step_deep(model, x, y, cfg, step, k, frac, stats)
     (l1, l2, l3, l4), kind = _layers(model)
@@ -194,4 +196,65 @@ def _selective_step_deep(model, x, y, cfg, step, k=None, frac=None, stats=None):
             lin[i].bias.grad = d.sum(0)
             if i > 0:
                 d = (d @ lin[i].weight) * _dact(take(zs[i - 1]), take(acts[i]), kind)
+    return losses.mean(), k, idx
+
+
+def _selective_step_conv(model, x, y, cfg, step, k=None, frac=None, stats=None):
+    """The same step for the small CNN (model.ops, model.act_kind): forward the full batch storing every operation's input, back-propagate only the
+    selected rows by hand (linear layers by matrix products, convolutions by aten.convolution_backward, so the FLOP counter sees them), gradients
+    divided by B (sel_scale "B") or by k ("k")."""
+    ops, kind = model.ops, model.act_kind
+    B = x.shape[0]
+    with torch.no_grad():
+        ins, a = [], x
+        for op, m in ops:
+            ins.append(a)
+            if op == "unflat":
+                a = a.view(a.shape[0], 3, 32, 32)
+            elif op == "conv":
+                a = F.conv2d(a, m.weight, m.bias, m.stride, m.padding)
+            elif op == "act":
+                a = _act(a, kind)
+            elif op == "flat":
+                a = a.flatten(1)
+            else:
+                a = F.linear(a, m.weight, m.bias)
+        z_out = a
+        losses = F.cross_entropy(z_out, y, reduction="none")
+        if stats is not None:
+            stats["correct"] = int((z_out.argmax(1) == y).sum())
+            stats["n"] = B
+        if k is None:
+            k = n_selected(B, step, cfg, frac)
+        k = min(k, B)
+        if k == B:
+            idx = None
+            take = lambda t: t
+        else:
+            score = losses
+            if cfg.get("sel_score", "loss") == "gradnorm":
+                score = (torch.softmax(z_out, dim=1) - F.one_hot(y, z_out.shape[1]).to(z_out.dtype)).norm(dim=1)
+            idx = select_indices(score, k, cfg.get("sel_mode", "top"))
+            take = lambda t: t[idx]
+        p = torch.softmax(take(z_out), dim=1)
+        d = (p - F.one_hot(take(y), p.shape[1]).to(p.dtype)) / (k if cfg.get("sel_scale", "B") == "k" else B)
+        first_conv = next(i for i, (op, _) in enumerate(ops) if op == "conv")
+        for i in range(len(ops) - 1, -1, -1):
+            op, m = ops[i]
+            xin = take(ins[i])
+            if op == "lin":
+                m.weight.grad = d.t() @ xin
+                m.bias.grad = d.sum(0)
+                d = d @ m.weight
+            elif op == "act":
+                # the activation's output is the next operation's input (the last operation is never an activation)
+                d = d * _dact(xin, take(ins[i + 1]), kind)
+            elif op == "flat":
+                d = d.reshape(xin.shape)
+            elif op == "conv":
+                gi, gw, gb = torch.ops.aten.convolution_backward(d.contiguous(), xin.contiguous(), m.weight, [m.out_channels], list(m.stride),
+                                                                 list(m.padding), list(m.dilation), False, [0, 0], 1, [i > first_conv, True, True])
+                m.weight.grad, m.bias.grad, d = gw, gb, gi
+            else:                                     # unflat: nothing to back-propagate into the input
+                break
     return losses.mean(), k, idx

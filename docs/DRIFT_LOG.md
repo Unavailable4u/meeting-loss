@@ -270,3 +270,12 @@ Every time the work moves away from what the plan, hypotheses, or paper say, rec
 - Decision recorded: D-036
 - Docs updated: [x] PLAN  [ ] HYPOTHESES  [ ] METHOD  [ ] FINDINGS  [ ] LITERATURE  [ ] RISKS  [ ] CLAIMS  [ ] PAPER_DRAFT  [ ] FIGURES  [x] DECISIONS (D-036)  [x] notes  [x] CLAUDE.md (test count 532)  [x] scripts/README.md
 - Experiments invalidated or needing rerun: none
+
+## DR-033: Setting study 4 built, the small CNN on CIFAR-10 (`src/convnet.py`, `src/selective.py`, `src/datasets.py`, `src/deepnet.py`, `src/sweep.py`, `exploratory/setting.py`, `scripts/run_setting.py`)
+- Date: 2026-12-01
+- Trigger: change under `src/` (a new network, a new branch of `selective_step`, a new dataset entry, a new branch of `make_model`)
+- What changed: before: every network was an MLP. After: the dataset name `cifar10cnn` selects `ConvNet` in `make_model` (any other dataset name builds what it built before); `selective_step` has a new first branch for models with `ops` (only the CNN has it; the MeetNet and deep-MLP branches are untouched); the sweep dictionary gains the keys `c_base`, `c_deepsup`, `c_meet`, `c_sel30`; `analyze` returns `mn = None` when no meeting-network group is present (earlier tags have them, output unchanged: tests); tag h1 is added.
+- Why: D-037.
+- Decision recorded: D-037
+- Docs updated: [x] PLAN  [ ] HYPOTHESES  [ ] METHOD  [ ] FINDINGS  [ ] LITERATURE  [ ] RISKS  [ ] CLAIMS  [ ] PAPER_DRAFT  [ ] FIGURES  [x] DECISIONS (D-037)  [x] notes (`setting-cifar-cnn.md`)  [x] CLAUDE.md (test count 562)  [x] scripts/README.md
+- Experiments invalidated or needing rerun: none expected. The full suite passes (562 tests). Run `scripts/verify_regression.py --new-log` once on real MNIST after applying the patch (as for DR-031).

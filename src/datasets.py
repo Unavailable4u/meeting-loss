@@ -20,6 +20,9 @@ DATASETS = {                    # name -> torchvision class, normalisation (mean
     "fmnist": dict(tv="FashionMNIST", mean=0.2860, std=0.3530, d_in=784),
     # CIFAR-10 on flattened pixels (setting study g1): 3 x 32 x 32 values per image, channel-wise normalisation, 45,000 / 5,000 split (src/data.py)
     "cifar10": dict(tv="CIFAR10", mean=(0.4914, 0.4822, 0.4465), std=(0.2470, 0.2435, 0.2616), d_in=3072),
+    # the same images with a small CNN (setting study h1, src/convnet.py): a dataset name of its own because the targets belong to the pair (data,
+    # architecture); `arch` picks the network in src/deepnet.py:make_model
+    "cifar10cnn": dict(tv="CIFAR10", mean=(0.4914, 0.4822, 0.4465), std=(0.2470, 0.2435, 0.2616), d_in=3072, arch="conv"),
 }
 MNIST_TARGETS = (0.97, 0.975)
 PLATEAU_MARGIN, TARGET_STEP = 0.005, 0.005

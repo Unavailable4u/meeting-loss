@@ -1,6 +1,6 @@
 """Setting study (docs/notes/setting-fmnist.md, D-031, DR-024). Exploratory (D-015). Nothing here is a method claim.
 
-Registered tags: f1, f2, g1 and g2 (g2 = four selective variants on the g1 seeds, compared with the g1 runs; CIFAR-10 on flattened pixels, setting study 3: groups A, A2, S, S30, S50, TS30, SBT, D, B, M1m, M1f, seeds 2900-2909, tuning tags t22 and t23; exploratory/setting.py TAGS; f2 = setting study 2, the selective-arm follow-up on the same seeds, compared with the f1 runs): Fashion-MNIST, groups A, A2, S, S20, SBT, D, B, M1m, M1f, M1t, M2m, M3m, M3f on seeds
+Registered tags: f1, f2, g1, g2 and h1 (h1 = the small CNN on CIFAR-10, setting study 4: groups A, A2, B, D, S30, S50, R30, seeds 3200-3209, tuning tags t24 and t25); (g2 = four selective variants on the g1 seeds, compared with the g1 runs; CIFAR-10 on flattened pixels, setting study 3: groups A, A2, S, S30, S50, TS30, SBT, D, B, M1m, M1f, seeds 2900-2909, tuning tags t22 and t23; exploratory/setting.py TAGS; f2 = setting study 2, the selective-arm follow-up on the same seeds, compared with the f1 runs): Fashion-MNIST, groups A, A2, S, S20, SBT, D, B, M1m, M1f, M1t, M2m, M3m, M3f on seeds
 2500-2509, each at the tuned config of the tuning tags t17 (every arm) and t18 (second tuning of A).
 
 Order (full commands in the note):
@@ -73,7 +73,7 @@ def write_csv(scores, res, targets, path):
                 r["acc_vs_A_pts"], r["acc_lo"], r["acc_hi"] = res["margin"][name]["acc_vs_a"]
             for t in targets:
                 r[f"flops_change_vs_A_{t}"], r[f"lo_vs_A_{t}"], r[f"hi_vs_A_{t}"] = res["margin"][name]["change"][t]
-        elif name in res["mn"]["groups"]:
+        elif res["mn"] and name in res["mn"]["groups"]:
             q = res["mn"]["groups"][name]
             r["verdict"] = q["verdict"]
             for ref, ch in (("A", q["vs_a"]), ("S", q["vs_s"])):
@@ -149,7 +149,7 @@ def main():
 
     if args.tag not in st.TAGS and not args.tag.startswith("smoke"):
         sys.exit(f"unknown tag {args.tag!r}: register it in exploratory/setting.py TAGS and in docs/notes first")
-    tag = args.tag if args.tag in st.TAGS else ("g2" if "g2" in args.tag else "g1" if "g1" in args.tag else "f2" if "f2" in args.tag else "f1")
+    tag = args.tag if args.tag in st.TAGS else ("h1" if "h1" in args.tag else "g2" if "g2" in args.tag else "g1" if "g1" in args.tag else "f2" if "f2" in args.tag else "f1")
     default_out = pathlib.Path("results/raw/setting") / args.tag
     out_dir = pathlib.Path(args.out_dir) if args.out_dir else default_out
     if args.smoke:

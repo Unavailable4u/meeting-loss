@@ -59,6 +59,19 @@ A, A2, S30 and S50 (paired):
   inside +-0.3 points; else UNCLEAR. (3) trend: mean final accuracy by kept fraction 0.2, 0.3, 0.5, 0.7, 1.0 (A): MONOTONE IN THE FRACTION if strictly
   increasing, else NOT MONOTONE (descriptive). Final accuracy against A is reported for every variant, never deciding. Four comparisons: a HOLDS is a candidate
   for a confirmatory run, never a claim.
+
+Tag h1 (setting study 4, docs/notes/setting-cifar-cnn.md, D-037): CIFAR-10 images with a small plain CNN (src/convnet.py: three 3x3 convolutions 8-16-32
+channels, a 128-dimensional middle state, two Linear layers; AdamW, 3,000 steps, 45,000 / 5,000 split), dataset name `cifar10cnn`, seeds 3200-3209 (paired),
+arms A, B, D tuned on the dataset (t24: 25 trials x 2 selection seeds, selection target = the dataset's high target; t25: a second tuning of A). Targets
+from the probe (`scripts/probe_dataset.py --dataset cifar10cnn`, committed before any other run). The meeting network and the shallow control of Study 1b
+are MLP constructions and are not run; Selective-Backprop and a tuned selective arm are not part of this tag. Groups:
+  references  A (base tuned), A2 (t25)        Study 1  D (meeting loss, tuned), B (deep supervision, tuned)
+  Study 2     S30, S50 = selective backward pass at kept fraction 0.3 / 0.5, no warm-up, A's hyperparameters;  R30 = 30% of the rows at RANDOM (control)
+  Rules (fixed before any run): S30, S50, R30, D and B against A by the margin rule above (margin 15%, interval excludes 0, gain above the re-tuning shift
+  of A, both targets agree) WITH the reach condition (HOLDS / HELPS needs at least 8 of 10 seeds at BOTH targets, else INCONCLUSIVE); FAILS TO REACH below
+  5 of 10 seeds at the low target; the whole comparison is VOID if A fails. Selection or rows: R30 against S30 on mean final accuracy as in g2 (LOSS
+  SELECTION LOWERS ACCURACY / LOSS SELECTION HELPS / FEWER ROWS, NOT SELECTION / UNCLEAR, 0.3 points). Final accuracy against A is reported, never deciding.
+  Five comparisons: a HOLDS or HELPS is a candidate for a confirmatory run, never a claim.
 """
 import copy
 import pathlib
@@ -82,6 +95,9 @@ TAGS = {"f1": dict(dataset="fmnist", seeds=tuple(range(2500, 2510)), t_main="t17
         # g1: reach = the reach condition and the FAILS TO REACH / VOID rules apply to every comparison; margin = the groups compared with A by the margin rule
         "g1": dict(dataset="cifar10", seeds=tuple(range(2900, 2910)), t_main="t22", t_second="t23", groups="g1", reach=True, primary="S30",
                    margin=("S30", "S50", "TS30", "D", "B")),
+        # h1: the small CNN (D-037); rows = the selection-or-rows reading R30 against S30
+        "h1": dict(dataset="cifar10cnn", seeds=tuple(range(3200, 3210)), t_main="t24", t_second="t25", groups="h1", reach=True, primary="S30",
+                   margin=("S30", "S50", "R30", "D", "B"), rows=True),
         # g2: the same seeds and the same tuned configs as g1; refs_from = the tag whose runs are the references (same seeds)
         "g2": dict(dataset="cifar10", seeds=tuple(range(2900, 2910)), t_main="t22", t_second="t23", groups="g2", reach=True, refs_from="g1")}
 # group -> (kind, sweep arm of the tuning tag, role)
@@ -112,6 +128,12 @@ GROUPS_G2 = {
     "S20w0": ("derived", "g_base", "test", _SEL(0.2, 0)), "S30w100": ("derived", "g_base", "test", _SEL(0.3, 100)),
     "R30": ("derived", "g_base", "control", _SEL(0.3, 0, "random")), "S70": ("derived", "g_base", "test", _SEL(0.7, 0)),
 }
+GROUPS_H1 = {
+    "A": ("tuned", "c_base", "reference", {}), "A2": ("tuned2", "c_base", "reference", {}),
+    "B": ("tuned", "c_deepsup", "test", {}), "D": ("tuned", "c_meet", "test", {}),
+    "S30": ("derived", "c_base", "test", _SEL(0.3, 0)), "S50": ("derived", "c_base", "test", _SEL(0.5, 0)),
+    "R30": ("derived", "c_base", "control", _SEL(0.3, 0, "random")),
+}
 G2_REFS = ("A", "A2", "S30", "S50")          # read from the g1 runs (same seeds)
 F2_REFS = ("A", "A2", "S20", "SBT")          # read from the f1 runs (same seeds)
 F2_VARIANTS = tuple(GROUPS_F2)
@@ -123,6 +145,8 @@ def groups_of(tag):
         return GROUPS_G1
     if tag_spec(tag).get("groups") == "g2":
         return GROUPS_G2
+    if tag_spec(tag).get("groups") == "h1":
+        return GROUPS_H1
     if tag_spec(tag).get("t_extra"):
         return GROUPS_F2
     return {n: (k, a, r, SELECTIVE if k == "derived" else {}) for n, (k, a, r) in GROUPS.items()}
@@ -233,8 +257,13 @@ def analyze(scores, targets, n_boot=10000, tag="f1"):
     if "SBT" in scores:
         ch = mn.change(scores["SBT"], scores[primary], n_boot=n_boot, targets=targets)
         res["s20_vs_sbt"] = dict(change=ch, verdict=decide_margin(primary, ch, None, targets=targets))
+    if spec.get("rows") and "R30" in scores and "S30" in scores:
+        d = acc_diff(scores["S30"]["final"], scores["R30"]["final"], n_boot)
+        res["rows"] = dict(r30_minus_s30=d, verdict="LOSS SELECTION LOWERS ACCURACY" if d[0] >= PLATEAU_PTS and d[1] > 0
+                           else "LOSS SELECTION HELPS" if d[0] <= -PLATEAU_PTS and d[2] < 0
+                           else "FEWER ROWS, NOT SELECTION" if d[1] > -PLATEAU_PTS and d[2] < PLATEAU_PTS else "UNCLEAR")
     sub = {n: scores[n] for n in ("A", "S") + MN_GROUPS if n in scores}
-    res["mn"] = mn.analyze(sub, n_boot=n_boot, targets=targets)
+    res["mn"] = mn.analyze(sub, n_boot=n_boot, targets=targets) if any(n in scores for n in MN_GROUPS) else None
     return res
 
 
@@ -257,9 +286,13 @@ def report(scores, res, tag="f1"):
         lines.append(f"{res.get('primary', 'S20')} against SBT: " + " | ".join(f(q["change"][t]) for t in targets) + f"  ->  {q['verdict']}")
     if res.get("void"):
         lines.append("VOID: A reaches the low target in fewer than 5 of 10 seeds, the comparison is not interpretable")
-    lines.append("")
-    lines.append(mn.report({"A": scores["A"], "S": scores["S"], **{n: scores[n] for n in res["mn"]["groups"]}}, res["mn"], targets,
-                           title="Study 1b groups (FLOPs change against A and against S)"))
+    if "rows" in res:
+        d = res["rows"]["r30_minus_s30"]
+        lines.append(f"selection or rows: R30 minus S30 {d[0]:+.2f} points [{d[1]:+.2f}, {d[2]:+.2f}] -> {res['rows']['verdict']}")
+    if res["mn"]:
+        lines.append("")
+        lines.append(mn.report({"A": scores["A"], "S": scores["S"], **{n: scores[n] for n in res["mn"]["groups"]}}, res["mn"], targets,
+                               title="Study 1b groups (FLOPs change against A and against S)"))
     return "\n".join(lines)
 
 

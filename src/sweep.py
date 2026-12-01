@@ -146,6 +146,15 @@ for _new, _old in CIFAR_SWEEP_ARMS.items():
     SWEEP_ARMS[_new] = (_arm, {**_fixed, "dataset": "cifar10"}, _extra)
 
 
+# Setting study 4 (D-037): the small CNN on CIFAR-10 (dataset name cifar10cnn, src/convnet.py, 8 base channels). Tag t24: arms c_base (A), c_deepsup (B),
+# c_meet (D), 25 trials x 2 selection seeds, 3,000 steps, selection target = the high target of the dataset; t25: a second tuning of c_base; c_sel30 (the
+# selective backward pass at 0.3, tuned) is defined for a follow-up tag and is not part of t24.
+CNN_SWEEP_ARMS = {"c_base": "base", "c_deepsup": "deepsup", "c_meet": "meet", "c_sel30": "selective30w0"}
+for _new, _old in CNN_SWEEP_ARMS.items():
+    _arm, _fixed, _extra = SWEEP_ARMS[_old]
+    SWEEP_ARMS[_new] = (_arm, {**_fixed, "dataset": "cifar10cnn", "conv_channels": 8}, _extra)
+
+
 def arm_dataset(arm):
     """Dataset a sweep arm runs on (config key `dataset`, default mnist)."""
     return SWEEP_ARMS[arm][1].get("dataset", "mnist")
