@@ -216,7 +216,7 @@ Every time the work moves away from what the plan, hypotheses, or paper say, rec
 - What changed: before: one network layout (`MeetNet`, 4 layers), AdamW only, a hand-written selective step for 4 layers. After: `src/deepnet.py` (`DeepMLP`, `make_model`); `train.run` builds the model through `make_model` and `build_optimizer` accepts `optimizer: sgd` (momentum, default AdamW and an error for unknown names); `src/selective.py` gains `_selective_step_deep` (used only when the model has `linears`); `src/meetnet.py` `build_model` takes `dims` from `depth` and `width`; `src/sweep.py` gains the arms `dp8_*` to `dp32_*` (`DEEP_SWEEP_ARMS`, `deep_arms`). Configs without `depth` and `optimizer` take the old paths.
 - Decision recorded: D-033
 - Docs updated: [ ] PLAN  [ ] HYPOTHESES  [x] METHOD (v1.4)  [ ] FINDINGS (no result yet)  [ ] LITERATURE  [ ] RISKS  [ ] CLAIMS (nothing changes)  [ ] PAPER_DRAFT  [ ] FIGURES  [x] DECISIONS (D-033)  [x] notes (`deep-mlp-sgd.md`)  [x] scripts/README.md  [x] CLAUDE.md (test count)
-- Experiments invalidated or needing rerun: none expected. `tests/test_deep.py::test_default_paths_unchanged` checks the old paths and the full suite passes; **run `scripts/verify_regression.py --new-log` once after applying the patch** (the run path of `train.run` changed): it must print PASS (bit-identical) before any later run is trusted.
+- Experiments invalidated or needing rerun: none expected. `tests/test_deep.py::test_default_paths_unchanged` checks the old paths and the full suite passes; **run `python scripts/verify_regression.py` (no flag) once after applying the patch** (the run path of `train.run` changed): it must print PASS (bit-identical) before any later run is trusted.
 
 ## DR-027: New `src/prereg4.py` (the derived configs and the analysis of H11 to H13 of prereg-v4)
 - Date: 2026-11-29
@@ -260,7 +260,7 @@ Every time the work moves away from what the plan, hypotheses, or paper say, rec
 - Why: D-035.
 - Decision recorded: D-035
 - Docs updated: [x] PLAN  [ ] HYPOTHESES  [ ] METHOD  [ ] FINDINGS  [ ] LITERATURE  [ ] RISKS  [ ] CLAIMS  [ ] PAPER_DRAFT  [ ] FIGURES  [x] DECISIONS (D-035)  [x] notes (`setting-cifar-mlp.md`)  [x] CLAUDE.md (test count 528)  [x] scripts/README.md
-- Experiments invalidated or needing rerun: none expected. The full suite passes (528 tests) and the MNIST and Fashion-MNIST paths are checked by the existing tests; **run `scripts/verify_regression.py --new-log` once on real MNIST after applying the patch** (the data loader and the model constructors changed).
+- Experiments invalidated or needing rerun: none expected. The full suite passes (528 tests) and the MNIST and Fashion-MNIST paths are checked by the existing tests; **run `python scripts/verify_regression.py` (no flag) once on real MNIST after applying the patch** (the data loader and the model constructors changed).
 
 ## DR-032: Setting study 3b built (tag g2: `exploratory/setting.py`, `scripts/run_setting.py`, `tests/test_cifar.py`)
 - Date: 2026-12-01
@@ -278,4 +278,4 @@ Every time the work moves away from what the plan, hypotheses, or paper say, rec
 - Why: D-037.
 - Decision recorded: D-037
 - Docs updated: [x] PLAN  [ ] HYPOTHESES  [ ] METHOD  [ ] FINDINGS  [ ] LITERATURE  [ ] RISKS  [ ] CLAIMS  [ ] PAPER_DRAFT  [ ] FIGURES  [x] DECISIONS (D-037)  [x] notes (`setting-cifar-cnn.md`)  [x] CLAUDE.md (test count 562)  [x] scripts/README.md
-- Experiments invalidated or needing rerun: none expected. The full suite passes (562 tests). Run `scripts/verify_regression.py --new-log` once on real MNIST after applying the patch (as for DR-031).
+- Experiments invalidated or needing rerun: none expected. The full suite passes (562 tests). Run `python scripts/verify_regression.py` (no flag: it reruns the old MNIST run and compares) once on real MNIST after applying the patch (as for DR-031).

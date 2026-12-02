@@ -25,7 +25,7 @@ The meeting network and its shallow control (MLP constructions), Selective-Backp
 git am <g2 write-up patch>            # if not applied yet
 git am setting-cifar-cnn.patch
 python -m pytest -q                                          # 562 passed
-python scripts/verify_regression.py --new-log                # src changed (DR-033); real MNIST
+python scripts/verify_regression.py                          # src changed (DR-033); real MNIST
 python scripts/probe_dataset.py --dataset cifar10cnn --workers 3 --threads 1     # fixes the targets; no download needed
 git add -A && git commit -m "probe and targets for cifar10cnn (D-037)"
 nohup python scripts/run_sweep.py --tag t24 --arms c_base c_deepsup c_meet --seeds 24000 24001 --workers 4 --threads 1 > t24.log 2>&1 &

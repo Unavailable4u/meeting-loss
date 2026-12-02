@@ -23,7 +23,7 @@ FLOPs to the two targets (rule `two` of D-018, misses charged the whole run), pa
 ```
 git am setting-cifar-mlp.patch
 python -m pytest -q                                          # 528 passed
-python scripts/verify_regression.py --new-log                # src changed (DR-031); real MNIST
+python scripts/verify_regression.py                          # src changed (DR-031); real MNIST
 python scripts/probe_dataset.py --dataset cifar10 --workers 3 --threads 1     # downloads CIFAR-10 (about 170 MB); fixes the targets
 git add -A && git commit -m "probe and targets for cifar10 (D-035)"
 nohup python scripts/run_sweep.py --tag t22 --arms g_base g_sb g_meet g_deepsup g_shallow g_mn_match g_mn_fwd g_sel30 --seeds 22000 22001 --workers 4 --threads 1 > t22.log 2>&1 &
