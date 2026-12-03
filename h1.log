@@ -1,0 +1,90 @@
+tag h1: 7 groups, 70 runs; 0 already done, 70 to run (out dir results/raw/setting/h1)
+[1/70] done    A_s3200  (elapsed     440s)
+[2/70] done    A2_s3200  (elapsed     442s)
+[3/70] done    B_s3200  (elapsed     443s)
+[4/70] done    D_s3200  (elapsed     500s)
+[5/70] done    S30_s3200  (elapsed     858s)
+[6/70] done    R30_s3200  (elapsed     858s)
+[7/70] done    S50_s3200  (elapsed     889s)
+[8/70] done    A_s3201  (elapsed     963s)
+[9/70] done    A2_s3201  (elapsed    1320s)
+[10/70] done    B_s3201  (elapsed    1327s)
+[11/70] done    S30_s3201  (elapsed    1369s)
+[12/70] done    D_s3201  (elapsed    1427s)
+[13/70] done    R30_s3201  (elapsed    1735s)
+[14/70] done    S50_s3201  (elapsed    1749s)
+[15/70] done    A_s3202  (elapsed    1834s)
+[16/70] done    A2_s3202  (elapsed    1891s)
+[17/70] done    B_s3202  (elapsed    2202s)
+[18/70] done    S30_s3202  (elapsed    2244s)
+[19/70] done    D_s3202  (elapsed    2283s)
+[20/70] done    S50_s3202  (elapsed    2326s)
+[21/70] done    R30_s3202  (elapsed    2616s)
+[22/70] done    A_s3203  (elapsed    2711s)
+[23/70] done    A2_s3203  (elapsed    2750s)
+[24/70] done    B_s3203  (elapsed    2792s)
+[25/70] done    S30_s3203  (elapsed    3124s)
+[26/70] done    D_s3203  (elapsed    3151s)
+[27/70] done    S50_s3203  (elapsed    3192s)
+[28/70] done    R30_s3203  (elapsed    3199s)
+[29/70] done    A_s3204  (elapsed    3586s)
+[30/70] done    A2_s3204  (elapsed    3614s)
+[31/70] done    B_s3204  (elapsed    3659s)
+[32/70] done    D_s3204  (elapsed    3727s)
+[33/70] done    S30_s3204  (elapsed    3996s)
+[34/70] done    S50_s3204  (elapsed    4040s)
+[35/70] done    R30_s3204  (elapsed    4053s)
+[36/70] done    A_s3205  (elapsed    4180s)
+[37/70] done    A2_s3205  (elapsed    4467s)
+[38/70] done    B_s3205  (elapsed    4481s)
+[39/70] done    S30_s3205  (elapsed    4570s)
+[40/70] done    D_s3205  (elapsed    4575s)
+[41/70] done    R30_s3205  (elapsed    4875s)
+[42/70] done    S50_s3205  (elapsed    4885s)
+[43/70] done    A_s3206  (elapsed    5017s)
+[44/70] done    A2_s3206  (elapsed    5036s)
+[45/70] done    B_s3206  (elapsed    5344s)
+[46/70] done    D_s3206  (elapsed    5427s)
+[47/70] done    S30_s3206  (elapsed    5432s)
+[48/70] done    S50_s3206  (elapsed    5488s)
+[49/70] done    R30_s3206  (elapsed    5741s)
+[50/70] done    A_s3207  (elapsed    5874s)
+[51/70] done    A2_s3207  (elapsed    5894s)
+[52/70] done    B_s3207  (elapsed    5955s)
+[53/70] done    D_s3207  (elapsed    6272s)
+[54/70] done    S30_s3207  (elapsed    6292s)
+[55/70] done    S50_s3207  (elapsed    6325s)
+[56/70] done    R30_s3207  (elapsed    6356s)
+[57/70] done    A_s3208  (elapsed    6736s)
+[58/70] done    A2_s3208  (elapsed    6757s)
+[59/70] done    B_s3208  (elapsed    6790s)
+[60/70] done    D_s3208  (elapsed    6892s)
+[61/70] done    S30_s3208  (elapsed    7132s)
+[62/70] done    S50_s3208  (elapsed    7184s)
+[63/70] done    R30_s3208  (elapsed    7185s)
+[64/70] done    A_s3209  (elapsed    7365s)
+[65/70] done    A2_s3209  (elapsed    7576s)
+[66/70] done    B_s3209  (elapsed    7644s)
+[67/70] done    D_s3209  (elapsed    7723s)
+[68/70] done    S30_s3209  (elapsed    7772s)
+[69/70] done    S50_s3209  (elapsed    7978s)
+[70/70] done    R30_s3209  (elapsed    8009s)
+
+Setting study, tag h1 (dataset cifar10cnn; targets 0.63 / 0.635; FLOPs to target, misses charged the full run)
+group reach lo/hi final acc   GFLOPs lo/hi
+A     10/10 9/10      0.6328  1088.7 /1223.8
+A2    10/10 10/10      0.6560   905.9 / 977.5
+B     10/10 10/10      0.6626   855.3 / 903.1
+D     0/10 0/10      0.5589  2490.6 /2490.6
+S30   0/10 0/10      0.3934  1318.3 /1318.3
+S50   0/10 0/10      0.5471  1617.7 /1617.7
+R30   0/10 0/10      0.6017  1318.3 /1318.3
+
+Re-tuning shift of A (A2 against A, max_gain): 0.63: 16.8%, 0.635: 20.1%   (A2 against A:  -16.8% [-25,-6],  -20.1% [-34,-6])
+S30 against A:  +21.1% [+5,+40] |   +7.7% [-13,+31]  reached {0.63: 0, 0.635: 0}  accuracy -23.95 pts [-25.68,-22.36]  ->  FAILS TO REACH
+S50 against A:  +48.6% [+29,+72] |  +32.2% [+6,+61]  reached {0.63: 0, 0.635: 0}  accuracy -8.57 pts [-10.24,-7.01]  ->  FAILS TO REACH
+R30 against A:  +21.1% [+5,+40] |   +7.7% [-13,+31]  reached {0.63: 0, 0.635: 0}  accuracy -3.12 pts [-4.09,-2.23]  ->  FAILS TO REACH
+D against A: +128.8% [+98,+164] | +103.5% [+64,+148]  reached {0.63: 0, 0.635: 0}  accuracy -7.40 pts [-8.46,-6.31]  ->  FAILS TO REACH
+B against A:  -21.4% [-31,-11] |  -26.2% [-37,-13]  reached {0.63: 10, 0.635: 10}  accuracy +2.98 pts [+2.02,+3.93]  ->  HELPS
+selection or rows: R30 minus S30 +20.83 points [+19.26, +22.50] -> LOSS SELECTION LOWERS ACCURACY
+wrote results/processed/setting_h1.csv
