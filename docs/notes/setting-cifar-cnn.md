@@ -46,8 +46,8 @@ nohup python scripts/run_setting.py --tag h1 --workers 4 --threads 1 > h1.log 2>
 python scripts/run_setting.py --tag h1 --analyze-only          # when h1.log is finished
 git add -A && git commit -m "h1 results" && git push
 ```
-## Time (an extrapolation, not a measurement)
-In a benchmark here (2 CPU cores, one step with the optimizer) the CNN takes 3.7 times as long per step as the CIFAR-10 MLP (24 ms against 6.5 ms). The MLP runs of t22, t23 and g1 (560 runs) took about 19 hours on your machine, so about 2 minutes of wall time per run at 4 workers. That gives about 7 minutes per CNN run: t24 (150 runs) about 17 hours, t25 (50 runs) about 6 hours, h1 (70 runs) about 8 hours, the probe about 25 minutes: roughly **32 hours** in all. A machine with a GPU would be much faster (the scripts take `--device`). If the first runs of t24 are much slower than this, stop and tell me; the options are fewer trials (a non-protocol tuning, written as a drift entry first) or a smaller or shorter run.
+## Time (measured on the researcher's machine, 2026-12-03)
+The probe took about 390 s per run with 3 runs in parallel, about 2.2 minutes of wall time per run. The first estimate in this note (about 32 hours, extrapolated from a per-step benchmark) was about four times too high; the measured figure gives about 4 to 5 hours for t24 (150 runs), 1.5 hours for t25 (50 runs), 2 hours for h1 (70 runs) and 25 minutes for the probe, about 8 to 9 hours in all.
 
 ## After the runs
 E-046 (probe and tunings), E-047 (h1), findings in `docs/FINDINGS.md`, claims only through `paper/CLAIMS.md` with a drift entry.
