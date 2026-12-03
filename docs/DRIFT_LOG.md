@@ -279,3 +279,13 @@ Every time the work moves away from what the plan, hypotheses, or paper say, rec
 - Decision recorded: D-037
 - Docs updated: [x] PLAN  [ ] HYPOTHESES  [ ] METHOD  [ ] FINDINGS  [ ] LITERATURE  [ ] RISKS  [ ] CLAIMS  [ ] PAPER_DRAFT  [ ] FIGURES  [x] DECISIONS (D-037)  [x] notes (`setting-cifar-cnn.md`)  [x] CLAUDE.md (test count 562)  [x] scripts/README.md
 - Experiments invalidated or needing rerun: none expected. The full suite passes (562 tests). Run `python scripts/verify_regression.py` (no flag: it reruns the old MNIST run and compares) once on real MNIST after applying the patch (as for DR-031).
+
+## DR-034: prereg-v5 built (new `src/prereg5.py`, `scripts/analyze_prereg5.py`, `configs/prereg_v5_plan.yaml`, `tests/test_prereg5.py`)
+- Date: 2026-12-04
+- Trigger: new module under `src/`; new pre-registration (H14, H15) and new method section (v1.5)
+- What changed: before: no analysis of deep supervision against A2. After: `src/prereg5.py` holds the constants (margin 5%, alpha 0.05 / 2, reach 0.8, accuracy tolerance 0.3 points), the six groups and their tuned configs, and `analyze_setting` / `analyze_all`; it reuses `margin_verdict`, `overall_verdict` and `paired_pct_change` from `src/sweep.py` unchanged. No existing code path changed, and the plan runs through the unchanged `run_final.py`.
+- Why: D-038.
+- Decision recorded: D-038
+- Docs updated: [x] PLAN  [x] HYPOTHESES (H14, H15)  [x] METHOD (v1.5)  [ ] FINDINGS  [ ] LITERATURE  [ ] RISKS  [ ] CLAIMS  [ ] PAPER_DRAFT  [ ] FIGURES  [x] DECISIONS (D-038)  [x] notes (`prereg-v5.md`)  [x] CLAUDE.md (test count)  [x] scripts/README.md
+- Experiments invalidated or needing rerun: none. `src/` is locked by the tag `prereg-v5`; `verify_regression.py` is not needed (no change to `train.run` or any model).
+
