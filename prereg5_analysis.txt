@@ -1,0 +1,33 @@
+prereg-v5 (D-038): margin 5%; 97.5% paired-bootstrap intervals (alpha 0.025 = 0.05 / 2); reach >= 80% of seeds at both targets; accuracy non-inferiority -0.3 points; no re-tuning shift
+run headers: c77c86e4ae2e9c52cca96c38cd9ca85b3cd6c267|dirty=False x120
+
+H14: CIFAR-10 pixels, 4-layer MLP; G_B versus G_A2; 20 paired seeds 3300 to 3319; targets (0.53, 0.535)
+  target 0.53: -8.3 [-13.5, -3.1], cheaper in 13 of 20 seeds, G_B reached 20 of 20 (G_A2: 20) -> supported
+  target 0.535: -10.9 [-14.5, -7.0], cheaper in 18 of 20 seeds, G_B reached 20 of 20 (G_A2: 20) -> supported
+  final accuracy G_B minus G_A2: +1.0 [+0.7, +1.3] points; non-inferior (lower end above -0.3): True
+  reach condition met: True
+  VERDICT H14: supported
+  noise floor (max / min of the mean FLOPs-to-target over the two tunings of A): 0.53: 1.110, 0.535: 1.133
+  descriptive (mean GFLOPs; reached; change against G_A2 and against G_B, %; final accuracy)
+     G_A2 0.53:   829.1 GFLOPs, reached 20/20, vs ref              (reference), vs primary       +9.1 [+3.2, +15.6], acc 0.5425
+     G_A2 0.535:   930.4 GFLOPs, reached 20/20, vs ref              (reference), vs primary      +12.3 [+7.6, +16.9], acc 0.5425
+      G_B 0.53:   760.3 GFLOPs, reached 20/20, vs ref       -8.3 [-13.5, -3.1], vs primary                (primary), acc 0.5527 (+1.0 [+0.7, +1.3] pts vs ref)
+      G_B 0.535:   828.7 GFLOPs, reached 20/20, vs ref      -10.9 [-14.5, -7.0], vs primary                (primary), acc 0.5527 (+1.0 [+0.7, +1.3] pts vs ref)
+      G_A 0.53:   920.1 GFLOPs, reached 20/20, vs ref      +11.0 [+5.3, +17.6], vs primary     +21.0 [+14.1, +28.8], acc 0.5397 (-0.3 [-0.6, +0.0] pts vs ref)
+      G_A 0.535:  1054.3 GFLOPs, reached 18/20, vs ref      +13.3 [+4.9, +23.3], vs primary     +27.2 [+18.2, +37.6], acc 0.5397 (-0.3 [-0.6, +0.0] pts vs ref)
+
+H15: CIFAR-10 images, small CNN; C_B versus C_A2; 20 paired seeds 3400 to 3419; targets (0.63, 0.635)
+  target 0.63: -9.1 [-17.5, -0.5], cheaper in 12 of 20 seeds, C_B reached 20 of 20 (C_A2: 20) -> supported
+  target 0.635: -9.0 [-19.8, +1.9], cheaper in 13 of 20 seeds, C_B reached 20 of 20 (C_A2: 19) -> inconclusive
+  final accuracy C_B minus C_A2: +0.5 [+0.1, +0.9] points; non-inferior (lower end above -0.3): True
+  reach condition met: True
+  VERDICT H15: inconclusive
+  noise floor (max / min of the mean FLOPs-to-target over the two tunings of A): 0.63: 1.130, 0.635: 1.305
+  descriptive (mean GFLOPs; reached; change against C_A2 and against C_B, %; final accuracy)
+     C_A2 0.63:   975.5 GFLOPs, reached 20/20, vs ref              (reference), vs primary      +10.0 [+0.5, +21.2], acc 0.6545
+     C_A2 0.635:  1062.9 GFLOPs, reached 19/20, vs ref              (reference), vs primary       +9.9 [-1.9, +24.6], acc 0.6545
+      C_B 0.63:   887.2 GFLOPs, reached 20/20, vs ref       -9.1 [-17.5, -0.5], vs primary                (primary), acc 0.6599 (+0.5 [+0.1, +0.9] pts vs ref)
+      C_B 0.635:   966.7 GFLOPs, reached 20/20, vs ref       -9.0 [-19.8, +1.9], vs primary                (primary), acc 0.6599 (+0.5 [+0.1, +0.9] pts vs ref)
+      C_A 0.63:  1102.6 GFLOPs, reached 19/20, vs ref      +13.0 [+2.8, +23.0], vs primary     +24.3 [+10.1, +40.6], acc 0.6317 (-2.3 [-2.7, -1.8] pts vs ref)
+      C_A 0.635:  1386.7 GFLOPs, reached 16/20, vs ref     +30.5 [+11.3, +52.9], vs primary     +43.4 [+24.9, +61.1], acc 0.6317 (-2.3 [-2.7, -1.8] pts vs ref)
+wrote results/processed/prereg_v5.csv
