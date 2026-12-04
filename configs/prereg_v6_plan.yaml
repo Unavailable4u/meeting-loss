@@ -1,0 +1,27 @@
+# prereg-v6 plan (decision D-039): the symmetric re-tuning test of deep supervision (arm B) against the baseline (arm A) on CIFAR-10: THREE independent
+# tunings of each arm in each of two settings, every tuning run on the same fresh paired seeds. Read by scripts/run_final.py
+# (--plan configs/prereg_v6_plan.yaml) and scripts/analyze_prereg6.py.
+# The rules (H16, H17 in docs/HYPOTHESES.md) were committed BEFORE the six new tunings were run. LOCKED by the tag prereg-v6, set after the six new tuned configs
+# are committed and before any run of this plan: the lock covers this plan, the twelve tuned configs it names, src, docs/HYPOTHESES.md and docs/METHOD.md.
+# Tunings: A = arm A (g_base / c_base): t22 and t23 (MLP), t24 and t25 (CNN) exist, t28 (MLP) and t31 (CNN) are new. B = deep supervision (g_deepsup / c_deepsup):
+# t22 (MLP) and t24 (CNN) exist, t26 and t27 (MLP), t29 and t30 (CNN) are new. Each tag is an independent tuning (25 trials x 2 selection seeds, own seeds).
+# Seeds: setting G (MLP) 3500 to 3519, setting C (CNN) 3600 to 3619, paired within a setting; 3520 to 3599 and 3620 to 3699 stay unused.
+# Roles: reference = a tuning of A, primary = a tuning of B; the mapping hypothesis -> groups is fixed by name in src/prereg6.py. Every group counts equally.
+horizon_steps: 3000
+seed_block: "3500-3619"
+out_dir: results/raw/prereg_v6
+lock_tag: prereg-v6
+locked_paths: [configs/prereg_v6_plan.yaml, configs/datasets/cifar10_targets.json, configs/datasets/cifar10cnn_targets.json, configs/tuned/t22_g_base_two.yaml, configs/tuned/t23_g_base_two.yaml, configs/tuned/t28_g_base_two.yaml, configs/tuned/t22_g_deepsup_two.yaml, configs/tuned/t26_g_deepsup_two.yaml, configs/tuned/t27_g_deepsup_two.yaml, configs/tuned/t24_c_base_two.yaml, configs/tuned/t25_c_base_two.yaml, configs/tuned/t31_c_base_two.yaml, configs/tuned/t24_c_deepsup_two.yaml, configs/tuned/t29_c_deepsup_two.yaml, configs/tuned/t30_c_deepsup_two.yaml, src, docs/HYPOTHESES.md, docs/METHOD.md]
+groups:
+  - {name: G_A1, config: configs/tuned/t22_g_base_two.yaml,    seeds: "3500-3519", role: reference, note: "CIFAR-10 pixels, MLP: arm A, tuning t22"}
+  - {name: G_A2, config: configs/tuned/t23_g_base_two.yaml,    seeds: "3500-3519", role: reference, note: "arm A, tuning t23"}
+  - {name: G_A3, config: configs/tuned/t28_g_base_two.yaml,    seeds: "3500-3519", role: reference, note: "arm A, tuning t28 (new)"}
+  - {name: G_B1, config: configs/tuned/t22_g_deepsup_two.yaml, seeds: "3500-3519", role: primary,   note: "deep supervision, tuning t22"}
+  - {name: G_B2, config: configs/tuned/t26_g_deepsup_two.yaml, seeds: "3500-3519", role: primary,   note: "deep supervision, tuning t26 (new)"}
+  - {name: G_B3, config: configs/tuned/t27_g_deepsup_two.yaml, seeds: "3500-3519", role: primary,   note: "deep supervision, tuning t27 (new)"}
+  - {name: C_A1, config: configs/tuned/t24_c_base_two.yaml,    seeds: "3600-3619", role: reference, note: "CIFAR-10 CNN: arm A, tuning t24"}
+  - {name: C_A2, config: configs/tuned/t25_c_base_two.yaml,    seeds: "3600-3619", role: reference, note: "arm A, tuning t25"}
+  - {name: C_A3, config: configs/tuned/t31_c_base_two.yaml,    seeds: "3600-3619", role: reference, note: "arm A, tuning t31 (new)"}
+  - {name: C_B1, config: configs/tuned/t24_c_deepsup_two.yaml, seeds: "3600-3619", role: primary,   note: "deep supervision, tuning t24"}
+  - {name: C_B2, config: configs/tuned/t29_c_deepsup_two.yaml, seeds: "3600-3619", role: primary,   note: "deep supervision, tuning t29 (new)"}
+  - {name: C_B3, config: configs/tuned/t30_c_deepsup_two.yaml, seeds: "3600-3619", role: primary,   note: "deep supervision, tuning t30 (new)"}

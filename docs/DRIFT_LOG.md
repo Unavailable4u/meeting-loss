@@ -289,3 +289,11 @@ Every time the work moves away from what the plan, hypotheses, or paper say, rec
 - Docs updated: [x] PLAN  [x] HYPOTHESES (H14, H15)  [x] METHOD (v1.5)  [ ] FINDINGS  [ ] LITERATURE  [ ] RISKS  [ ] CLAIMS  [ ] PAPER_DRAFT  [ ] FIGURES  [x] DECISIONS (D-038)  [x] notes (`prereg-v5.md`)  [x] CLAUDE.md (test count)  [x] scripts/README.md
 - Experiments invalidated or needing rerun: none. `src/` is locked by the tag `prereg-v5`; `verify_regression.py` is not needed (no change to `train.run` or any model).
 
+## DR-035: prereg-v6 built (new `src/prereg6.py`, `scripts/analyze_prereg6.py`, `configs/prereg_v6_plan.yaml`, `tests/test_prereg6.py`)
+- Date: 2026-12-04
+- Trigger: new module under `src/`; new pre-registration (H16, H17); new method section (v1.6); six new tuning passes (tags t26 to t31) of the existing protocol
+- What changed: before: no analysis over several tunings of an arm. After: `src/prereg6.py` holds the constants, the twelve groups and their tuned configs, the tuning-level statistics (`pair_count`, `exact_rank_p`, `hier_bootstrap`) and `analyze_setting` / `analyze_all`; it reuses `margin_verdict`, `overall_verdict` and `paired_pct_change` of `src/sweep.py` unchanged. The sweep code, the tuning protocol (25 trials, 2 selection seeds, 3,000 steps, selection target the dataset's high target) and `run_final.py` are unchanged; the arms `g_base`, `g_deepsup`, `c_base`, `c_deepsup` are tuned under six new tags.
+- Why: D-039.
+- Decision recorded: D-039
+- Docs updated: [x] PLAN  [x] HYPOTHESES (H16, H17)  [x] METHOD (v1.6)  [ ] FINDINGS  [ ] LITERATURE  [ ] RISKS  [ ] CLAIMS  [ ] PAPER_DRAFT  [ ] FIGURES  [x] DECISIONS (D-039)  [x] notes (`prereg-v6.md`)  [x] CLAUDE.md (test count)  [x] scripts/README.md
+- Experiments invalidated or needing rerun: none. `verify_regression.py` is not needed (no change to `train.run` or any model). The tags t26 to t31 are new; the lock tag `prereg-v6` goes on after the six tuned configs are committed.

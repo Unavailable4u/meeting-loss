@@ -65,3 +65,5 @@ prereg-v3 (D-026, DR-017; plan and order in `docs/notes/prereg-v3-plan.md`):
 ## prereg-v5 (2026-12-04; D-038)
 - `analyze_prereg5.py`: the pre-registered analysis of H14 (CIFAR-10 pixels, MLP) and H15 (CIFAR-10 CNN): deep supervision B against the second tuning of A; run with `run_final.py --plan configs/prereg_v5_plan.yaml` first. `--setting G` or `C` for a partial, descriptive report; writes `results/processed/prereg_v5.csv`. Note `docs/notes/prereg-v5.md`.
 
+## prereg-v6 (2026-12-04; D-039)
+- `analyze_prereg6.py`: the pre-registered analysis of H16 (CIFAR-10 pixels, MLP) and H17 (CIFAR-10 CNN): deep supervision B against the baseline A over three independent tunings of each arm; run with `run_final.py --plan configs/prereg_v6_plan.yaml` after the six new tunings (tags t26 to t31, `run_sweep.py`). `--setting G` or `C` for a partial, descriptive report; writes `results/processed/prereg_v6.csv`. Note `docs/notes/prereg-v6.md`.
