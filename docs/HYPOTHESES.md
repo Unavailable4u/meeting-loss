@@ -177,8 +177,8 @@ Seeds 2700 to 2719 in every group (paired), 3,000 steps, 7 groups, 140 runs. A (
 - **No re-tuning shift:** the reference is already the better of two independent tunings of A, and no third tuning is part of this plan. The first tuning A (`t22_g_base_two.yaml`) is a descriptive group. A reader should note what is **not** controlled: B has had one tuning, A two.
 - **Expectation recorded before the runs:** supported, with a gain of 8% to 13% against A2 (the exploratory estimate, -11.5% / -12.7%, is selected and likely optimistic); reach 20 of 20 seeds; accuracy at least as high as A2's (exploratory against A: +1.18 points). A gain below 5%, or a loss of accuracy, would mean that the g1 estimate was selection noise.
 - **Limits stated in advance:** this MLP on flattened CIFAR-10 only (a small, weak network: it reaches 54% accuracy); FLOPs, not wall-clock time; one tuning of B; the targets are low accuracies of a weak model, not a state of the art.
-- **Status:** open
-- **Linked findings:** F-038 (exploratory context); E-043, E-044
+- **Status:** **supported** (2026-12-04, E-048, F-041): B against A2 -8.3% [-13.5, -3.1] at 0.53 and -10.9% [-14.5, -7.0] at 0.535, 20 of 20 seeds reach both targets, accuracy +1.0 points [+0.7, +1.3]; the expectation (8% to 13%) was met
+- **Linked findings:** F-041 (confirmatory); F-038 (exploratory context); E-048; E-043, E-044
 - **Paper sections:** to be assigned
 
 ## H15 (generated from F-040, E-047): with the small CIFAR-10 CNN deep supervision reduces the FLOPs needed to reach a target validation accuracy below the better-tuned baseline's, without a loss of accuracy
@@ -188,8 +188,8 @@ Seeds 2700 to 2719 in every group (paired), 3,000 steps, 7 groups, 140 runs. A (
 - **Metrics and rule:** as H14 (a), (b) and (c), at **0.63 and 0.635** (the targets of the `cifar10cnn` probe), 20 paired seeds (**3400 to 3419**), margin **5%**, no re-tuning shift, 97.5% intervals.
 - **Expectation recorded before the runs, and power:** **inconclusive is the most likely outcome.** The exploratory gain (-5.6% / -7.6%) is close to the margin and its interval included zero; the bootstrap power check gives P(supported) of about 0.22 at 20 seeds (about 0.47 at 40), and the true gain is probably smaller than the exploratory one (selected). The comparison is pre-registered anyway because the CNN is the setting where the better-tuned reference removed most of B's gain, and a precise estimate (a refutation of gains above 5%, or a supported small gain) is itself the result.
 - **Limits stated in advance:** this small CNN on CIFAR-10 only (66% accuracy, no pooling or normalisation); one tuning of B, two of A, and the tuning of A2 (t25) was run after seeing that t24 was weak.
-- **Status:** open
-- **Linked findings:** F-040 (exploratory context); E-046, E-047
+- **Status:** **inconclusive** (2026-12-04, E-048, F-041): -9.1% [-17.5, -0.5] at 0.63 (supported there) and -9.0% [-19.8, +1.9] at 0.635 (the interval includes zero), accuracy +0.5 points [+0.1, +0.9], 20 of 20 seeds reach both targets; both targets must agree, so the verdict is inconclusive, as expected (power about 0.22)
+- **Linked findings:** F-041 (confirmatory); F-040 (exploratory context); E-048; E-046, E-047
 - **Paper sections:** to be assigned
 
 ## Roles of the groups of `prereg-v5` (D-038, `configs/prereg_v5_plan.yaml`)
