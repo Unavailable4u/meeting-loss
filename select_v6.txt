@@ -1,0 +1,36 @@
+crossing rule: two (target 0.535)
+wrote results/processed/sweep_t26_g_deepsup_two.csv
+g_deepsup: 25 trials, 6 reached 0.535 in at least one seed
+  best trial t13: score 797.9 GFLOPs, reached in 2/2 seeds, late val 0.5510
+  hp: {'lr': 0.00147114, 'wd': 0.000123314, 'act': 'relu', 'lr_schedule': 'cosine', 'lam_aux': 0.50226, 'aux_gamma': 0.05}
+  wrote configs/tuned/t26_g_deepsup_two.yaml
+crossing rule: two (target 0.535)
+wrote results/processed/sweep_t27_g_deepsup_two.csv
+g_deepsup: 25 trials, 5 reached 0.535 in at least one seed
+  best trial t20: score 854.9 GFLOPs, reached in 2/2 seeds, late val 0.5497
+  hp: {'lr': 0.00171113, 'wd': 2.30597e-05, 'act': 'relu', 'lr_schedule': 'cosine', 'lam_aux': 0.0729676, 'aux_gamma': 0.0}
+  wrote configs/tuned/t27_g_deepsup_two.yaml
+crossing rule: two (target 0.535)
+wrote results/processed/sweep_t28_g_base_two.csv
+g_base: 25 trials, 1 reached 0.535 in at least one seed
+  best trial t18: score 898.5 GFLOPs, reached in 2/2 seeds, late val 0.5419
+  hp: {'lr': 0.000809908, 'wd': 0.00648058, 'act': 'relu', 'lr_schedule': 'cosine'}
+  wrote configs/tuned/t28_g_base_two.yaml
+crossing rule: two (target 0.635)
+wrote results/processed/sweep_t29_c_deepsup_two.csv
+c_deepsup: 25 trials, 8 reached 0.635 in at least one seed
+  best trial t10: score 815.6 GFLOPs, reached in 2/2 seeds, late val 0.6549
+  hp: {'lr': 0.00368123, 'wd': 2.58266e-05, 'act': 'relu', 'lr_schedule': 'cosine', 'lam_aux': 0.203119, 'aux_gamma': 0.05}
+  wrote configs/tuned/t29_c_deepsup_two.yaml
+crossing rule: two (target 0.635)
+wrote results/processed/sweep_t30_c_deepsup_two.csv
+c_deepsup: 25 trials, 9 reached 0.635 in at least one seed
+  best trial t21: score 915.0 GFLOPs, reached in 2/2 seeds, late val 0.6558
+  hp: {'lr': 0.00410184, 'wd': 5.20879e-06, 'act': 'relu', 'lr_schedule': 'cosine', 'lam_aux': 0.0150004, 'aux_gamma': 0.05}
+  wrote configs/tuned/t30_c_deepsup_two.yaml
+crossing rule: two (target 0.635)
+wrote results/processed/sweep_t31_c_base_two.csv
+c_base: 25 trials, 4 reached 0.635 in at least one seed
+  best trial t15: score 953.6 GFLOPs, reached in 2/2 seeds, late val 0.6315
+  hp: {'lr': 0.00322841, 'wd': 6.78125e-05, 'act': 'relu', 'lr_schedule': 'constant'}
+  wrote configs/tuned/t31_c_base_two.yaml
