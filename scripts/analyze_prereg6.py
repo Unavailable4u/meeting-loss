@@ -139,10 +139,10 @@ def write_csv(out, path):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--plan", default="configs/prereg_v5_plan.yaml")
+    ap.add_argument("--plan", default="configs/prereg_v6_plan.yaml")
     ap.add_argument("--setting", choices=sorted(prereg6.SETTINGS), nargs="+", default=None)
     ap.add_argument("--n-boot", type=int, default=10000)
-    ap.add_argument("--out", default="results/processed/prereg_v5.csv")
+    ap.add_argument("--out", default="results/processed/prereg_v6.csv")
     args = ap.parse_args()
     out = analyze(args.plan, n_boot=args.n_boot, settings=args.setting)
     print(report(out))

@@ -297,3 +297,12 @@ Every time the work moves away from what the plan, hypotheses, or paper say, rec
 - Decision recorded: D-039
 - Docs updated: [x] PLAN  [x] HYPOTHESES (H16, H17)  [x] METHOD (v1.6)  [ ] FINDINGS  [ ] LITERATURE  [ ] RISKS  [ ] CLAIMS  [ ] PAPER_DRAFT  [ ] FIGURES  [x] DECISIONS (D-039)  [x] notes (`prereg-v6.md`)  [x] CLAUDE.md (test count)  [x] scripts/README.md
 - Experiments invalidated or needing rerun: none. `verify_regression.py` is not needed (no change to `train.run` or any model). The tags t26 to t31 are new; the lock tag `prereg-v6` goes on after the six tuned configs are committed.
+
+## DR-036: `scripts/analyze_prereg6.py` command-line defaults named the prereg-v5 plan and table (fixed after the runs, before any result of prereg-v6 was read)
+- Date: 2026-12-06
+- Trigger: bug found when the pre-registered analysis was first run on the 240 finished runs: `--plan` defaulted to `configs/prereg_v5_plan.yaml` and `--out` to `results/processed/prereg_v5.csv` (a copy error when the script was derived from `analyze_prereg5.py`; the string replacement did not match `prereg_v5`). The run stopped with "setting G: groups ... are missing"; no result was produced from the wrong plan.
+- What changed: before: wrong defaults, no test of them. After: defaults are `configs/prereg_v6_plan.yaml` and `results/processed/prereg_v6.csv`; a test (`test_script_defaults_point_at_the_v6_plan_and_output`) runs `main()` with no arguments and checks them. `scripts/` is not locked by `prereg-v6`; `src/`, the plan, the twelve tuned configs and the hypotheses are unchanged since the tag, and the analysis code in `src/prereg6.py` was not touched. The committed `prereg6_analysis.txt` of the failed run held a traceback; it is replaced by the real output.
+- Why: the defaults are what the researcher runs; the analysis functions themselves had passed their tests and were called with the same data, giving the same output as the CLI after the fix (checked: `analyze_setting` and `analyze_all` on the real scores).
+- Decision recorded: none needed (a bug fix with no effect on any rule or number)
+- Docs updated: [ ] PLAN  [ ] HYPOTHESES  [ ] METHOD  [x] FINDINGS (F-042 notes it via E-049)  [ ] LITERATURE  [ ] RISKS  [ ] CLAIMS  [ ] PAPER_DRAFT  [ ] FIGURES  [ ] DECISIONS  [x] EXPERIMENT_LOG (E-049, Valid)  [ ] CLAUDE.md (test count 601)
+- Experiments invalidated or needing rerun: none.

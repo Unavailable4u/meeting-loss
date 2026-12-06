@@ -278,3 +278,20 @@ def test_script_loads_runs_and_reports(tmp_path):
     next((tmp_path / "out").glob("*final-t27-g-deepsup-two_deepsup_s3500.jsonl")).unlink()
     with pytest.raises(ValueError, match="missing"):
         an.load_scores(plan, repo=repo)
+
+
+def test_script_defaults_point_at_the_v6_plan_and_output(monkeypatch):
+    """The command-line defaults are what the researcher runs: they must name the v6 plan and the v6 table (a leftover v5 default made the first run fail)."""
+    an = load_script("analyze_prereg6")
+    seen = {}
+    monkeypatch.setattr(an, "analyze", lambda plan, n_boot, settings: seen.update(plan=plan, n_boot=n_boot, settings=settings) or dict(complete=False))
+    monkeypatch.setattr(an, "report", lambda out: "")
+    monkeypatch.setattr(sys, "argv", ["analyze_prereg6.py"])
+    an.main()
+    assert seen["plan"] == "configs/prereg_v6_plan.yaml" and seen["n_boot"] == 10000 and seen["settings"] is None
+    import argparse
+    captured = {}
+    monkeypatch.setattr(an, "analyze", lambda plan, n_boot, settings: dict(complete=True))
+    monkeypatch.setattr(an, "write_csv", lambda out, path: captured.update(path=path))
+    an.main()
+    assert captured["path"] == "results/processed/prereg_v6.csv"

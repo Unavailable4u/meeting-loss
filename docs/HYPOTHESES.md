@@ -205,8 +205,8 @@ Seeds 3300 to 3319 (setting G, CIFAR-10 pixels, MLP) and 3400 to 3419 (setting C
 - **Why this rule, and what it cannot do:** with three tunings per arm no rank test can reach a p below 0.05 (the exact one-sided p of the most favourable ordering is 1 / 20), so (b) is a consistency guard, not a significance test; (a) carries only the seed noise and treats the six tunings as given. Reported, never decisive: the exact permutation p of the pair count, a hierarchical bootstrap that also resamples the tunings, the 3 x 3 matrix of the nine pairs, the spread of the tunings within each arm, and the replication of H14's comparison (G_B1 against G_A2) on these seeds. A simulation (tuning draws log-normal with a standard deviation of 7% to 10%, a true gain of 9% to 12%) gives a probability of about 0.5 to 0.8 that (a) and (b) both hold at one target; the margin and the 7-of-9 threshold were fixed before the tunings, not tuned to data.
 - **Expectation recorded before the runs:** supported is the more likely outcome (the first two tunings of A are 11% to 13% apart, B's first tuning is 8% to 11% below the better of them; the pooled gain should be about 10% to 15% because A1 is the weaker tuning), but not certain (probability about 0.5 to 0.6): one unlucky B tuning would fail (b) while (a) still holds. Either result is informative: if (b) fails with (a) holding, the gain of H14 was partly the luck of B's tuning.
 - **Limits stated in advance:** this MLP on flattened CIFAR-10 only; three tunings per arm is the smallest number that gives a rank statistic at all; FLOPs, not wall-clock; tuning noise is estimated from three draws.
-- **Status:** open
-- **Linked findings:** F-041
+- **Status:** **supported** (2026-12-06, E-049, F-042): pooled -10.7% [-13.5, -8.0] / -13.1% [-16.7, -9.4], 8 / 9 of 9 pairs favour B, reach 100%, accuracy +0.9 points; the expectation (pooled gain 10% to 15%) was met
+- **Linked findings:** F-042 (confirmatory); F-041; E-049
 - **Paper sections:** to be assigned
 
 ## H17 (generated from F-041): with the small CIFAR-10 CNN deep supervision needs fewer FLOPs than the baseline across independent tunings of both
@@ -215,8 +215,8 @@ Seeds 3300 to 3319 (setting G, CIFAR-10 pixels, MLP) and 3400 to 3419 (setting C
 - **Statement and rule:** as H16, in the setting of D-037 (small plain CNN, 8-16-32 channels, 0.30 M parameters, CIFAR-10, AdamW, 3,000 steps): A tunings C_A1 (t24), C_A2 (t25), C_A3 (t31, new); B tunings C_B1 (t24), C_B2 (t29, new), C_B3 (t30, new); seeds **3600 to 3619**; targets **0.63 and 0.635**; rules (a) to (d), margin 5%, 97.5% intervals, 7 of 9 pairs, reach 80% of B's 60 runs, accuracy -0.3 points.
 - **Expectation recorded before the runs:** the CNN is the harder case: the tunings of A are far apart (13% to 31%), so the pooled gain over A should be larger than H15's (about 10% to 20%) while the tuning-level guard (b) is the likely failure point; probability of supported about 0.35 to 0.5. A fresh-seed replication of H15's own comparison (C_B1 against C_A2, 20 new seeds) is part of the report (descriptive; pooling it with the seeds of prereg-v5 is not part of this plan).
 - **Limits stated in advance:** this small CNN only (66% accuracy); three tunings per arm; the new A tuning t31 and the new B tunings t29, t30 are drawn with the same protocol as t24 and t25.
-- **Status:** open
-- **Linked findings:** F-041
+- **Status:** **supported** (2026-12-06, E-049, F-042): pooled -24.5% [-34.6, -13.4] / -30.4% [-38.8, -20.9], 8 / 9 of 9 pairs favour B, reach 100%, accuracy +2.0 points; supported as expected (probability 0.35 to 0.5) but with a larger pooled gain than predicted (10% to 20%), because two of the three tunings of A are poor
+- **Linked findings:** F-042 (confirmatory); F-041; E-049
 - **Paper sections:** to be assigned
 
 ## Roles of the groups of `prereg-v6` (D-039, `configs/prereg_v6_plan.yaml`)

@@ -1,0 +1,61 @@
+prereg-v6 (D-039): margin 5%; 97.5% paired-bootstrap intervals (alpha 0.025 = 0.05 / 2); tuning level: median of B's three tuning means >= 5% below A's and >= 7 of 9 pairs favour B at both targets; reach >= 80% of B's runs at both targets; accuracy non-inferiority -0.3 points
+run headers: 23a11664113fa71db1110c940b4f3522b9f8a5e0|dirty=False x240
+
+H16: CIFAR-10 pixels, 4-layer MLP; B tunings G_B1, G_B2, G_B3 versus A tunings G_A1, G_A2, G_A3; 20 paired seeds 3500 to 3519; targets (0.53, 0.535)
+  target 0.53: pooled change -10.7 [-13.5, -8.0] (B cheaper than A in 20 of 20 seeds) -> supported
+     tuning level: median B vs median A -10.5% (ok: True); pairs favouring B 8 of 9 (ok: True); exact rank p 0.100; hierarchical interval [-20.2, -1.1]
+     tuning means (GFLOPs): A 941, 842, 850; B 760, 740, 849
+  target 0.535: pooled change -13.1 [-16.7, -9.4] (B cheaper than A in 19 of 20 seeds) -> supported
+     tuning level: median B vs median A -15.5% (ok: True); pairs favouring B 9 of 9 (ok: True); exact rank p 0.050; hierarchical interval [-22.2, -3.2]
+     tuning means (GFLOPs): A 1048, 967, 977; B 825, 821, 953
+  final accuracy B minus A (tuning-averaged): +0.9 [+0.7, +1.1] points; non-inferior: True
+  share of B's runs reaching the target: 0.53: 100%, 0.535: 100%; reach condition met: True
+  tuning-level guards met at both targets: True
+  VERDICT H16: supported
+  spread of the tunings (max / min of the mean FLOPs-to-target): A: 0.53: 1.118, 0.535: 1.084; B: 0.53: 1.148, 0.535: 1.161
+  matrix at 0.53, change of each B tuning (rows G_B1, G_B2, G_B3) against each A tuning (columns G_A1, G_A2, G_A3), %:
+     G_B1:  -19.2    -9.7   -10.5
+     G_B2:  -21.4   -12.1   -12.9
+     G_B3:   -9.7    +0.9    -0.1
+  matrix at 0.535, change of each B tuning (rows G_B1, G_B2, G_B3) against each A tuning (columns G_A1, G_A2, G_A3), %:
+     G_B1:  -21.2   -14.6   -15.5
+     G_B2:  -21.7   -15.1   -16.0
+     G_B3:   -9.0    -1.4    -2.5
+  replication of the prereg-v5 comparison on these seeds (G_B1 against G_A2): 0.53: -9.7 [-13.3, -5.6]; 0.535: -14.6 [-19.3, -9.9]; accuracy +0.9 [+0.7, +1.2] points
+  descriptive per tuning (mean GFLOPs at each target, reached, final accuracy)
+     G_A1: 0.53:   940.6 (20/20); 0.535:  1047.5 (20/20); acc 0.5399
+     G_A2: 0.53:   841.7 (20/20); 0.535:   966.8 (20/20); acc 0.5419
+     G_A3: 0.53:   849.6 (20/20); 0.535:   977.0 (19/20); acc 0.5409
+     G_B1: 0.53:   760.3 (20/20); 0.535:   825.2 (20/20); acc 0.5511
+     G_B2: 0.53:   739.8 (20/20); 0.535:   820.7 (20/20); acc 0.5527
+     G_B3: 0.53:   849.2 (20/20); 0.535:   952.9 (20/20); acc 0.5453
+
+H17: CIFAR-10 images, small CNN; B tunings C_B1, C_B2, C_B3 versus A tunings C_A1, C_A2, C_A3; 20 paired seeds 3600 to 3619; targets (0.63, 0.635)
+  target 0.63: pooled change -24.5 [-34.6, -13.4] (B cheaper than A in 17 of 20 seeds) -> supported
+     tuning level: median B vs median A -31.9% (ok: True); pairs favouring B 8 of 9 (ok: True); exact rank p 0.100; hierarchical interval [-41.3, -2.3]
+     tuning means (GFLOPs): A 1194, 866, 1264; B 814, 804, 891
+  target 0.635: pooled change -30.4 [-38.8, -20.9] (B cheaper than A in 20 of 20 seeds) -> supported
+     tuning level: median B vs median A -35.2% (ok: True); pairs favouring B 9 of 9 (ok: True); exact rank p 0.050; hierarchical interval [-46.1, -6.8]
+     tuning means (GFLOPs): A 1329, 979, 1536; B 855, 861, 959
+  final accuracy B minus A (tuning-averaged): +2.0 [+1.7, +2.3] points; non-inferior: True
+  share of B's runs reaching the target: 0.63: 100%, 0.635: 100%; reach condition met: True
+  tuning-level guards met at both targets: True
+  VERDICT H17: supported
+  spread of the tunings (max / min of the mean FLOPs-to-target): A: 0.63: 1.459, 0.635: 1.568; B: 0.63: 1.109, 0.635: 1.121
+  matrix at 0.63, change of each B tuning (rows C_B1, C_B2, C_B3) against each A tuning (columns C_A1, C_A2, C_A3), %:
+     C_B1:  -31.9    -6.1   -35.6
+     C_B2:  -32.7    -7.2   -36.4
+     C_B3:  -25.4    +2.9   -29.5
+  matrix at 0.635, change of each B tuning (rows C_B1, C_B2, C_B3) against each A tuning (columns C_A1, C_A2, C_A3), %:
+     C_B1:  -35.6   -12.7   -44.3
+     C_B2:  -35.2   -12.1   -43.9
+     C_B3:  -27.9    -2.1   -37.6
+  replication of the prereg-v5 comparison on these seeds (C_B1 against C_A2): 0.63: -6.1 [-11.5, -0.1]; 0.635: -12.7 [-20.8, -6.3]; accuracy +0.7 [+0.4, +1.1] points
+  descriptive per tuning (mean GFLOPs at each target, reached, final accuracy)
+     C_A1: 0.63:  1194.0 (17/20); 0.635:  1329.1 (16/20); acc 0.6340
+     C_A2: 0.63:   866.2 (20/20); 0.635:   979.5 (20/20); acc 0.6579
+     C_A3: 0.63:  1263.6 (17/20); 0.635:  1535.7 (13/20); acc 0.6271
+     C_B1: 0.63:   813.6 (20/20); 0.635:   855.3 (20/20); acc 0.6651
+     C_B2: 0.63:   803.6 (20/20); 0.635:   861.3 (20/20); acc 0.6595
+     C_B3: 0.63:   891.2 (20/20); 0.635:   958.8 (20/20); acc 0.6542
+wrote results/processed/prereg_v6.csv
