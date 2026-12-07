@@ -15,3 +15,21 @@ Arm & Config file & Act. & lr & wd & Schedule & Arm-specific\\
 \end{table}
 
 The spread of the 25 trials of each arm is shown in \cref{tab:selection}: the median trial is between $1.6$ and $2.3$ times as expensive as the best one.
+
+\section{Tunings of Studies 4 and 5}
+\Cref{tab:tuned-settings} lists the winners of the tunings of the later settings, each a separate 25-trial, two-seed search with the search space of \cref{tab:space} (for the deep MLP with SGD the learning-rate range was raised, \code{docs/notes/}). A1, A2, A3 and B1, B2, B3 are the three tunings of each arm of prereg-v6; the selective arms of Fashion-MNIST (S30), CIFAR-10 pixels (S30 with A's hyper-parameters unless marked TS) and the CNN use the baseline's configuration with only the selective keys changed.
+
+\begin{table}[h]
+\centering\footnotesize
+\caption{Tuned configurations of Studies 4 and 5 (file names are those in \code{configs/tuned/}).}
+\label{tab:tuned-settings}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l l l r r l p{4.2cm}@{}}
+\toprule
+Setting -- arm & Config file & Act. & lr & wd & Schedule & Arm-specific\\
+\midrule
+\input{tables/tab_tuned_settings}\\
+\bottomrule
+\end{tabular}}
+\end{table}
+

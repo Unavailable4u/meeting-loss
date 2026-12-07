@@ -1,0 +1,79 @@
+\chapter{Study 5: Deep Supervision on CIFAR-10}\label{ch:deepsup}
+
+This chapter answers RQ7. Deep supervision (arm B: an auxiliary classifier on the middle state, \cref{sec:arms}) was the same-cost control of Study~1, and on MNIST it was refuted as a way to save FLOPs (H6, \cref{ch:study1}). On CIFAR-10 it was the only family that worked (\cref{sec:cifar-mlp,sec:cifar-cnn}). Because it was picked out of several groups after the data were seen, and because on the CNN the answer depended on which of two tunings of the baseline was the reference, two pre-registered tests followed. The first is the weaker of the two and is reported because the second was designed from its result.
+
+\section{First confirmation: against the better of two tunings (prereg-v5)}\label{sec:v5}
+The exploratory comparison was against the first tuning of the baseline (A). A second tuning (A2) differed from it by $11\%$ to $31\%$ on the MLP and was clearly better on the CNN, as large as the effect under test. Prereg-v5 therefore tested B against A2 (margin $5\%$, no re-tuning shift, $97.5\%$ intervals for two hypotheses, the reach condition and the accuracy condition of \cref{sec:rules-settings}) on $20$ fresh paired seeds per setting: H14 for the MLP on flattened pixels and H15 for the small CNN. A bootstrap power check on the exploratory seeds had shown that H14 was almost certain to be supported if the effect were real and that H15 had a power of about $0.2$ at $20$ seeds; the plan was run anyway so that the weaker case was not dropped.
+
+\begin{table}[t]
+\centering\small
+\caption{Prereg-v5 (\tierC{}, $20$ paired seeds per setting): mean GFLOPs-to-target, runs reaching the target, change against A2 with the $97.5\%$ interval, and final accuracy. A (first tuning) is descriptive; its change is also against A2.}
+\label{tab:ds-v5}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l rrl rrl r@{}}
+\toprule
+ & \multicolumn{3}{c}{low target (0.530, 0.630)} & \multicolumn{3}{c}{high target (0.535, 0.635)} & \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Group & GFLOPs & reached & change (\%) & GFLOPs & reached & change (\%) & final acc.\\
+\midrule
+\input{tables/tab_ds_v5}\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{keyfinding}
+\textbf{H14 is supported; H15 is inconclusive.} On the MLP, B needed $8.3\%$ ($[-13.5,-3.1]$) and $10.9\%$ ($[-14.5,-7.0]$) fewer FLOPs than the better-tuned baseline, with all $20$ seeds reaching both targets and $1.0$ points ($[+0.7,+1.3]$) higher final accuracy. With the CNN the gain was about $9\%$ ($[-17.5,-0.5]$ and $[-19.8,+1.9]$) and $+0.5$ points of accuracy: the interval at the high target includes zero, as the power check had warned. Claim C-36.
+\end{keyfinding}
+
+What prereg-v5 could not show was that B beats A \emph{at every tuning}: it compared one tuning of B with two of A, and the two tunings of A differed by as much as the gain.
+
+\section{Symmetric re-tuning (prereg-v6, H16--H17)}\label{sec:v6}
+Prereg-v6 gave each arm three independent tunings (each its own 25-trial, two-seed search) in each setting, six of them new, and ran all twelve tunings per setting on the \emph{same fresh $20$ paired seeds} ($240$ runs, seeds 3500--3519 and 3600--3619). The pre-registered rule for H16 (MLP) and H17 (CNN) needed, at both targets: (a) the pooled gain, taken per seed as the mean over the three tunings, to be at least $5\%$ with a $97.5\%$ interval excluding zero; (b) tuning-level guards: the median B tuning at least $5\%$ below the median A tuning and at least $7$ of the $9$ (B, A) tuning pairs favouring B; (c) B to reach the targets in at least $80\%$ of its $60$ runs; and (d) the lower end of the accuracy difference above $-0.3$ points. An exact permutation rank test over the tunings ($p\ge0.05$ with three tunings per arm), a hierarchical bootstrap that also resamples the tunings, a table of all nine pairs and a replication of the prereg-v5 comparison were reported but decided nothing.
+
+\begin{table}[t]
+\centering\small
+\caption{Prereg-v6: mean GFLOPs-to-target and runs reaching the target for each of the twelve tunings ($20$ seeds each; low and high target as in \cref{tab:ds-v5}) and mean final accuracy. A1 to A3 are the three tunings of the baseline, B1 to B3 those of deep supervision.}
+\label{tab:ds-matrix}
+\begin{tabular}{@{}l rr rr r@{}}
+\toprule
+ & \multicolumn{2}{c}{low target} & \multicolumn{2}{c}{high target} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Tuning & GFLOPs & reached & GFLOPs & reached & final acc.\\
+\midrule
+\input{tables/tab_ds_matrix}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\caption{Prereg-v6 verdicts (\tierC{}). Pooled: change of B against A pooled over the three tunings of each arm, with the $97.5\%$ paired-bootstrap interval; hierarchical: the interval that also resamples the tunings; median: the median of the nine tuning-pair changes; pairs: tuning pairs in which B is cheaper; $p$: exact permutation rank $p$ over the six tunings (its floor is $0.05$); accuracy: final accuracy of B minus A in points, pooled.}
+\label{tab:ds-pooled}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l r l l r r r l@{}}
+\toprule
+Setting & Target & Pooled (\%) & Hierarchical (\%) & Median (\%) & Pairs & $p$ & Accuracy (pts)\\
+\midrule
+\input{tables/tab_ds_pooled}\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig_ds_tunings}
+\caption{Prereg-v6: the six tunings of each setting at the high target (mean GFLOPs over $20$ seeds; dashed line: median tuning of the arm). Red numbers give the seeds that reached the target where fewer than $20$ did. (a) MLP on flattened pixels; (b) small CNN.}
+\label{fig:ds-tunings}
+\end{figure}
+
+\begin{keyfinding}
+\textbf{H16 and H17 are both supported.} Pooled over three tunings of each arm, deep supervision needed $10.7\%$ ($[-13.5,-8.0]$) and $13.1\%$ ($[-16.7,-9.4]$) fewer FLOPs with the MLP and $24.5\%$ ($[-34.6,-13.4]$) and $30.4\%$ ($[-38.8,-20.9]$) fewer with the CNN, reaching the targets in all $60$ of its runs per setting, with $0.9$ and $2.0$ points higher final accuracy; the interval that also resamples the tunings excludes zero in both settings at both targets, and $8$ to $9$ of the $9$ tuning pairs favour B. Claim C-37.
+\end{keyfinding}
+
+\paragraph{How large is the gain?} It depends on the reference. The \emph{pooled} figures above describe a typical baseline tuning. Against the baseline's \emph{best} tuning (chosen on the same seeds, so descriptive and mildly optimistic for the baseline) the gain is smaller: $12.1\%$ and $15.1\%$ on the MLP and $7.2\%$ and $12.1\%$ on the CNN, and it is these that should be quoted as the conservative figure. The CNN's pooled figure is inflated by two weak baseline tunings (A1 and A3 fail the targets in $3$ to $7$ of $20$ seeds, \cref{tab:ds-matrix}). The reverse comparison also matters: B's \emph{worst} tuning against A's best is $+0.9\%$ and $-1.4\%$ on the MLP and $+2.9\%$ and $-2.1\%$ on the CNN, so a poor tuning of deep supervision is no better than the baseline's best. The replication of H15's own comparison on the fresh seeds (B1 against A2: $-6.1\%$ and $-12.7\%$) agrees with prereg-v5 ($-9.1\%$ and $-9.0\%$).
+
+\paragraph{What is not shown.} The rank evidence over tunings is at its floor with three tunings per arm ($p=0.05$ to $0.10$), so the guards in the pre-registered rule do the work that a larger test would do. Deep supervision seems easier to tune than the baseline on the CNN (B's tunings differ by about $11\%$, A's by $46\%$ to $57\%$); that is a hypothesis from this table, not a result. Both networks are weak (about $54\%$ and $66\%$ accuracy), the gain is in FLOPs and not measured time, and no explanation of why deep supervision helps on CIFAR-10 and not on MNIST is tested: a regularisation reading (the auxiliary loss helps a network that fits the data poorly) is a hypothesis.
+
+\begin{caution}
+\textbf{The hypothesis came from the data.} Deep supervision was chosen for a confirmatory test after it was the only family that worked in two exploratory settings, and prereg-v6 was designed after reading the prereg-v5 result. The seeds, the targets and the rule were fixed before each run and the tunings are new, but the networks and the data are those of the exploratory runs. The result is a confirmation within these two settings, not evidence for other datasets.
+\end{caution}

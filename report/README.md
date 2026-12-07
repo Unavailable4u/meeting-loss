@@ -18,7 +18,7 @@ Works on Overleaf (upload the `report/` folder, main file `main.tex`, compiler p
 ## Layout
     main.tex, preamble.tex, metadata.tex, references.bib
     frontmatter/   title page, statement of authorship, abstract, notation
-    chapters/      ch01 introduction ... ch10 conclusion
+    chapters/      ch01 introduction ... ch12 conclusion (ch09 settings and ch10 deep supervision cover Studies 4 and 5)
     appendices/    A reproducibility, B hyper-parameters, C hypothesis register, D exploratory tables, E post-hoc decisions
     figures/       PDF figures (matplotlib) and TikZ diagrams (tikz_*.tex)
     tables/        LaTeX table bodies generated from the raw logs
@@ -28,11 +28,11 @@ Works on Overleaf (upload the `report/` folder, main file `main.tex`, compiler p
 From the repository root:
 
     pip install numpy pandas pyyaml matplotlib
-    cd report/scripts && python make_tables.py && python fig_study1.py && python fig_study23.py
+    cd report/scripts && python make_tables.py && python fig_study1.py && python fig_study23.py && python make_tables_settings.py && python fig_settings.py
 
-The scripts find the repository root themselves; set `MEETING_LOSS_REPO` to override. All numbers in the report come from these scripts (analysis commit b7cda46; locks prereg-v1 3378d36, prereg-v2 cc2830c, prereg-v3 a49e9e3). Regenerated figure PDFs differ byte-wise from the committed ones only in their embedded timestamps; the tables regenerate identically.
+The scripts find the repository root themselves; set `MEETING_LOSS_REPO` to override. All numbers in the report come from these scripts (analysis commit 967322c; locks prereg-v1 441aea4, prereg-v2 09981d1, prereg-v3 9b3d071, prereg-v4 fdb121f, prereg-v5 c77c86e, prereg-v6 23a1166; the commit hashes quoted in the first version of this report no longer exist). Regenerated figure PDFs differ byte-wise from the committed ones only in their embedded timestamps; the tables regenerate identically.
 
 ## Known open items (also stated in Appendix A)
-* The repository unit tests were not run while the report was written (no PyTorch in the writing environment). Run `pytest tests/` and update Appendix A with the result.
-* Wall-clock time to target was not measured; all savings are counted FLOPs (one MLP on MNIST).
+* The repository unit tests: 601 passed on 6 December 2026 (Appendix A). The numbers of Studies 4 and 5 come from `results/processed/*.csv` written by the repository's analysis scripts, not from the raw logs directly (Appendix A).
+* Wall-clock time to target was not measured; all savings are counted FLOPs (small networks, five settings).
 * The statement on AI assistance in `frontmatter/declaration.tex` is still to be written.

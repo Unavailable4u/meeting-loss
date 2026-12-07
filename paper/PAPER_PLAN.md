@@ -33,13 +33,15 @@ Without one of these, keep one paper. Re-check this list whenever a check or the
 
 Re-checked 2026-11-26 (checks B and D, E-029, E-030): trigger 2 is not met. Check B ended NO HELP in relu (INCONCLUSIVE in tanh) and the replacement test found no sufficiency, so there is no positive mechanism finding that needs its own confirmatory study; the mechanism material stays a section of the one paper. Re-checked after the follow-ups (E-032, E-033): still not met; the bounded relu replacement trains the lower half but costs 20% to 44% more steps and saves no FLOPs in this network, so it is not a positive result by itself.
 
+Re-checked 2026-12-06 (cross-setting summary, `docs/notes/cross-setting-summary.md`; D-040): **trigger 1 is met on its first condition** (the selective backward test is supported in two settings, MNIST and Fashion-MNIST) **but the second condition is not**: the headline is no longer one idea. After the settings studies the paper's contribution is the protocol and the map of where three ideas work (selective pass on MNIST-like data and its failure on CIFAR-10, deep supervision on CIFAR-10, null results for the meeting loss and network), and the meeting-loss material is one of three results and about a fifth of the text, not a second paper. Decision: keep one paper, with the title and abstract rewritten around the map (draft v0.4). This is a judgement call, recorded in D-040; if a venue needs a tighter story, the split is paper 1 = the protocol and the map, paper 2 = the meeting-loss and meeting-network negative results with the mechanism checks. Trigger 2 is not met (no positive mechanism finding: the meeting-network saving is the smaller network, F-032; the deep-MLP check did not meet its premise, F-037). Trigger 3 is not met (the claims share the protocol and the settings).
+
 ## Writing order (GUIDE section 7)
 
 Method and Setup now (stable). Related work as the reading is verified. Results as each finding is logged. Introduction and abstract last. Limitations continuously.
 
 ## Venue (a thought, not a decision)
 
-A negative-results or reproducibility track, or a workshop on efficient training, fits the contribution. Revisit once the selective test and the second setting are known.
+A negative-results or reproducibility track, or a workshop on efficient training, fits the contribution. The selective test and the second setting are now known (Fashion-MNIST, then three more settings): the map-of-where-ideas-work framing with five settings, three pre-registered confirmations of positive results and several null results fits a negative-results or reproducibility track and an efficient-training workshop; a main-track submission would need a stronger CIFAR-10 network and wall-clock time (report, future work items 1 and 2). Not decided.
 
 ## Housekeeping
 

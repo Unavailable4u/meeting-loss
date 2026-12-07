@@ -1,0 +1,206 @@
+\chapter{Study 4: Other Datasets, a Deep Network and a Convolutional Network}\label{ch:settings}
+
+This chapter answers RQ6. Studies~1 to~3 used one network on one dataset, so every verdict could be a fact about MNIST. Study~4 asks where each idea works by repeating the comparison in four further settings, each with its own tuned baseline. The first setting (Fashion-MNIST) was pre-registered after exploratory runs; the others are exploratory (\tierE{}: $10$ paired seeds, one tuning per arm), and the chapter says so wherever a number is used. Deep supervision on CIFAR-10, the one idea that worked there, has its own confirmation in \cref{ch:deepsup}.
+
+\section{The settings}\label{sec:settings}
+\Cref{tab:settings} lists the five settings. The MLP is the same architecture as before with a larger input where needed. The deep MLP has ten layers of width $128$ and is trained with SGD with momentum: the check was built to test the meeting loss where backpropagation was expected to be weak (a vanishing first-layer gradient), and depth $10$ was the smallest depth that trained with default initialisation. The CNN is a small plain network (three convolution layers with $8$, $16$ and $32$ channels, no pooling or normalisation, $0.30$\,M parameters) so that a run costs about as much as an MLP run; the selective backward pass for convolutions is written by hand on top of \code{aten.convolution\_backward} and checked against autograd in the tests. Targets come from a probe run of the tuned baseline (\cref{sec:rules-settings}). Every network is small, and the two CIFAR-10 networks reach only about $54\%$ and $66\%$ validation accuracy in $3\,000$ steps.
+
+\begin{table}[t]
+\centering\small
+\caption{The five settings. Accuracy is the final validation accuracy of the tuned baseline A. All use batch size 128 and $3\,000$ steps; FLOPs are counted as in \cref{sec:flops}.}
+\label{tab:settings}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l l l l l r@{}}
+\toprule
+Setting & Network & Optimiser & Data & Targets & Acc.\ of A\\
+\midrule
+MNIST & 784--256--128--256--10 & AdamW & MNIST & 0.970 / 0.975 & 0.980\\
+Fashion-MNIST & same & AdamW & Fashion-MNIST & 0.885 / 0.890 & 0.896\\
+Deep MLP, SGD & 10 layers, width 128 & SGD, momentum 0.9 & MNIST & 0.95 / 0.97 & 0.973\\
+CIFAR-10 pixels & 3072--256--128--256--10 & AdamW & CIFAR-10, flattened & 0.530 / 0.535 & 0.539\\
+CIFAR-10 CNN & 3 conv layers, 0.30\,M parameters & AdamW & CIFAR-10 images & 0.630 / 0.635 & 0.633\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Fashion-MNIST}\label{sec:fmnist}
+\paragraph{Exploration.} Arm S20 of Study~3 (kept fraction $0.2$, no warm-up) run with the hyper-parameters of the Fashion-MNIST baseline did not transfer: it needed more steps, plateaued $0.8$ points lower and reached the high target in $1$ of $10$ seeds (\cref{tab:set-fmnist-explore}). Tuned Selective-Backprop had the best accuracy but cost more FLOPs than the baseline. Keeping $30\%$ or $50\%$ of the rows removed the plateau, a warm-up of $100$ steps did not help the $20\%$ arm, and random rows at the $20\%$ cost were worse than the highest-loss rows (a gap of one point in final accuracy). Deep supervision and the meeting loss gave no gain (F-034). These looks generated the hypotheses H11 to H13.
+
+\begin{table}[t]
+\centering\small
+\caption{Fashion-MNIST, exploratory ($10$ paired seeds, one tuning per arm): runs reaching each target, and paired change in FLOPs-to-target against A with the $95\%$ interval. ``n.r.'': no seed reached the target, so the change would be the cost of whole runs. Arms that were not run with their own tuning use A's hyper-parameters.}
+\label{tab:set-fmnist-explore}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l r rl rl@{}}
+\toprule
+ & & \multicolumn{2}{c}{target 0.885} & \multicolumn{2}{c}{target 0.890}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Group & final acc.\ & reached & change (\%) & reached & change (\%)\\
+\midrule
+\input{tables/tab_set_fmnist_explore}\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Pre-registered confirmation (prereg-v4, H11--H13).} S30 (kept fraction $0.3$, no warm-up, the hyper-parameters of the Fashion-MNIST baseline) was tested on $20$ fresh paired seeds against the tuned baseline (H11, margin $15\%$, with accuracy non-inferiority and the reach condition), against the tuned shallow network (H12, margin $10\%$) and against tuned Selective-Backprop (H13, margin $15\%$); $98.3\%$ intervals, $140$ runs.
+
+\begin{table}[t]
+\centering\small
+\caption{Fashion-MNIST, prereg-v4 (\tierC{}, seeds 2700--2719): mean GFLOPs-to-target, runs reaching it, change against A with the $98.3\%$ interval, and final accuracy.}
+\label{tab:set-fmnist-confirm}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l rrl rrl r@{}}
+\toprule
+ & \multicolumn{3}{c}{target 0.885} & \multicolumn{3}{c}{target 0.890} & \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Group & GFLOPs & reached & change (\%) & GFLOPs & reached & change (\%) & final acc.\\
+\midrule
+\input{tables/tab_set_fmnist_confirm}\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{keyfinding}
+\textbf{H11 and H13 are supported, H12 is refuted.} S30 needed $32.2\%$ ($[-36.2,-27.3]$) and $37.3\%$ ($[-41.5,-33.0]$) fewer FLOPs than the tuned baseline, cheaper in all $20$ seeds at both targets, at the same final accuracy ($-0.0$ points, $[-0.1,+0.1]$), and $48.4\%$ and $52.1\%$ fewer than tuned Selective-Backprop. Against the tuned shallow network the saving was only $3.6\%$ ($[-7.8,+1.2]$) and $6.1\%$ ($[-9.3,-2.0]$): a gain of $10\%$ over a smaller network is excluded. The kept fraction that worked on MNIST ($0.2$) did not transfer (it reached the high target in $4$ of $20$ seeds, $0.8$ points lower), so the fraction is a setting to tune. Claim C-24.
+\end{keyfinding}
+
+The honest competitor on this dataset is therefore the shallow network, which already saves about $30\%$ against the four-layer baseline; the selective pass adds $4\%$ to $6\%$ to that.
+
+\section{A deep plain MLP trained with SGD}\label{sec:deepc}
+Check~C was planned in \cref{ch:mechanism} to test the meeting loss where backpropagation is weak. It was run as an exploratory comparison of every family at depth $10$ with SGD, each arm tuned with the same protocol (\cref{tab:set-deep}).
+
+\begin{table}[t]
+\centering\small
+\caption{Deep MLP (depth 10) with SGD on MNIST, exploratory ($10$ paired seeds, seeds 2800--2809, one tuning per arm; the selective arm has its own tuning): runs reaching each target and paired change against A ($95\%$ intervals).}
+\label{tab:set-deep}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l r rl rl@{}}
+\toprule
+ & & \multicolumn{2}{c}{target 0.95} & \multicolumn{2}{c}{target 0.97}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Group & final acc.\ & reached & change (\%) & reached & change (\%)\\
+\midrule
+\input{tables/tab_set_deep}\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+The selective pass needed $42.8\%$ and $47.3\%$ fewer FLOPs than the baseline. The meeting loss needed $130\%$ and $83\%$ more and reached $0.97$ in $6$ of $10$ seeds; deep supervision was inside the re-tuning shift of the baseline ($-12.7\%$ and $-8.1\%$ against a shift of $6.9\%$ and $8.7\%$). The meeting network's saving ($-33.7\%$, $-26.9\%$) comes with no shallow-network control and is not evidence for the mechanism (\cref{sec:mnet}).
+
+\begin{caution}
+\textbf{The premise of the check was not met.} In the probe (ReLU) the gradient-norm ratio between the first and the last layer was $0.038$, the weak-backpropagation regime the check needed. After tuning, the ratio was $3.1$ to $4.0$ for the $\tanh$ arms and $0.69$ for the meeting loss: backpropagation was not weak at the tuned settings. The check therefore does \emph{not} show whether the meeting loss helps when backpropagation is weak. Claims C-20 and C-38.
+\end{caution}
+
+\section{CIFAR-10 with flattened pixels}\label{sec:cifar-mlp}
+The same $3072$--$256$--$128$--$256$--$10$ MLP, a tuned baseline (A) and a second tuning (A2), and every family of the earlier studies. \Cref{tab:set-cifar-mlp} shows the result. The selective pass at kept fractions $0.3$ and $0.5$ reached neither target in any of $10$ seeds, and the cheapest of them lost at equal FLOPs; selection at $0.2$ with no warm-up collapsed to chance (final accuracy $0.101$ in all seeds after step $550$); a warm-up of $100$ steps and a fraction of $0.7$ were better but still did not reach the targets; tuned Selective-Backprop reached neither target either, the meeting network reached the low target in $8$ of $10$ seeds with one readout and the high target in at most one, and the meeting loss had no effect. Deep supervision reached the targets with $19.6\%$ and $24.9\%$ fewer FLOPs than the first tuning of A and $1.2$ points higher accuracy (the better of two tunings A2 changes this; \cref{ch:deepsup}).
+
+\begin{table}[t]
+\centering\small
+\caption{CIFAR-10 flattened pixels, exploratory ($10$ paired seeds, 2900--2909): runs reaching each target, and paired change against A ($95\%$ intervals). Selective variants use A's hyper-parameters except TS30 and SBT, which were tuned.}
+\label{tab:set-cifar-mlp}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l r rl rl@{}}
+\toprule
+ & & \multicolumn{2}{c}{target 0.530} & \multicolumn{2}{c}{target 0.535}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Group & final acc.\ & reached & change (\%) & reached & change (\%)\\
+\midrule
+\input{tables/tab_set_cifar_mlp}\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Why the selective pass fails here.} Accuracy rises monotonically with the kept fraction ($0.101$, $0.343$, $0.476$, $0.523$ and $0.539$ at $0.2$, $0.3$, $0.5$, $0.7$ and $1.0$; \cref{fig:set-cifar-selective}a). The control that separates the choice of rows from their number is random rows at the same cost: R30 ended at $0.501$, $15.8$ points ($[+14.6,+16.9]$) above the highest-loss rows at the same kept fraction. Choosing rows by loss is what hurts. On MNIST the same control went the other way (\cref{ch:study2}, random rows at $20\%$ needed more FLOPs than the baseline).
+
+\section{CIFAR-10 images with a small CNN}\label{sec:cifar-cnn}
+The same questions with a convolutional network (\cref{tab:set-cifar-cnn}). The selective pass at $30\%$ and $50\%$ and random rows at $30\%$ reached neither target in any of $10$ seeds (final accuracy $0.393$, $0.547$ and $0.602$ against $0.633$), the meeting loss reached neither either ($0.559$), and the loss-selection penalty against random rows was $20.8$ points ($[+19.3,+22.5]$; \cref{fig:set-cifar-selective}b). Deep supervision needed $21.4\%$ and $26.2\%$ fewer FLOPs than the first tuning of A ($+3.0$ points), but only $5.6\%$ and $7.6\%$ (intervals including zero) fewer than the second tuning A2: the baseline is badly under-tuned by one of its two tunings. No selective arm and no meeting network was tuned for the CNN, and Selective-Backprop was not run.
+
+\begin{table}[t]
+\centering\small
+\caption{CIFAR-10 images with the small CNN, exploratory ($10$ paired seeds, 3200--3209): runs reaching each target, and paired change against A ($95\%$ intervals).}
+\label{tab:set-cifar-cnn}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l r rl rl@{}}
+\toprule
+ & & \multicolumn{2}{c}{target 0.630} & \multicolumn{2}{c}{target 0.635}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Group & final acc.\ & reached & change (\%) & reached & change (\%)\\
+\midrule
+\input{tables/tab_set_cifar_cnn}\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig_set_cifar_selective}
+\caption{The selective backward pass on CIFAR-10 (exploratory, $10$ seeds): final validation accuracy against the kept fraction of rows, for rows chosen by loss (blue) and at random with the same cost (grey square). (a) Flattened pixels with the MLP; (b) images with the small CNN. In both networks random rows beat the highest-loss rows by $15.8$ and $20.8$ points.}
+\label{fig:set-cifar-selective}
+\end{figure}
+
+\begin{keyfinding}
+\textbf{The selective backward pass fails on CIFAR-10 in both networks, and the cause is the choice of rows by loss.} Keeping $30\%$ or $50\%$ of the rows reached neither target in any seed with the MLP or the CNN; random rows at the same cost beat the highest-loss rows by $15.8$ and $20.8$ points. This is exploratory, the variants ran with the baseline's hyper-parameters, and the conjecture that the pass needs a network that fits most rows is neither supported nor refuted (the CNN fits CIFAR-10 only to $64$--$66\%$). Claim C-39.
+\end{keyfinding}
+
+\section{The meeting network (Study 1b)}\label{sec:mnet}
+Study~1 added a loss. Study~1b builds a network in which a forward chain from the input and a backward chain from the desired output meet at a node: the desired output is the one-hot class label, the node is chosen by an equal-cost rule (the multiply-adds of the forward part and of the mirrored backward part are then closest), and both a forward readout and a matching readout are evaluated. Controls are a shallow network with the same forward width (S), a table of ten class prototypes in place of the backward chain (M1t), and codes of the same information as one-hot (M1h, a fixed random code) or with noise (M1n). It was exploratory: $10$ seeds, one tuning per arm, no pre-registration (decision D-030 deferred other networks).
+
+\begin{table}[t]
+\centering\small
+\caption{Study 1b on MNIST (exploratory, $10$ paired seeds): runs reaching each target and paired change against A ($95\%$ intervals). M$k$ is the meeting network with its node at layer $k$; m is the matching readout, f the forward readout.}
+\label{tab:set-mnet}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l r rl rl@{}}
+\toprule
+ & & \multicolumn{2}{c}{target 0.970} & \multicolumn{2}{c}{target 0.975}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Group & final acc.\ & reached & change (\%) & reached & change (\%)\\
+\midrule
+\input{tables/tab_set_mnet}\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Every meeting-network group reached both targets in every seed with a final accuracy of $0.977$ to $0.982$, and none beat the tuned shallow network: the gap to it was $+15\%$ to $+107\%$ in FLOPs, larger than the $16\%$ to $27\%$ tuning noise (F-032). The table of ten prototypes did as well as the backward chain ($-17.5\%$ and $-14.2\%$ against M1m), so with a one-hot target the ``backward process'' carries no information that the label does not. On Fashion-MNIST the equal-cost node (M1m) matched the shallow network's accuracy ($0.8956$ against $0.8957$) at $14.4\%$ and $6.8\%$ more FLOPs; on CIFAR-10 pixels the same node did not reach either target. The saving of the $k=1$ arms against A is the smaller network (about $30\%$ fewer FLOPs per step), partly paid back in more steps. The equal-cost rule for the meeting node is neither supported nor refuted. Claim C-40.
+
+\section{Across the five settings}\label{sec:cross}
+\Cref{fig:set-forest} and \cref{tab:set-verdicts} put the three families side by side. The selective pass saves FLOPs on MNIST, on Fashion-MNIST (with the fraction re-tuned) and on the deep MLP, and fails on both CIFAR-10 networks. Deep supervision saves FLOPs on neither of the MNIST-like settings and on both CIFAR-10 settings (\cref{ch:deepsup}). The meeting loss and the meeting network save nothing anywhere. No family works in all five. This is a statement about these five settings: with tuned baselines, counted FLOPs, and weak networks on CIFAR-10.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_set_forest}
+\caption{Change in FLOPs-to-target against the tuned baseline at the higher target of each setting, for the three families. Filled markers are confirmatory results (MNIST, Fashion-MNIST selective pass, and deep supervision on CIFAR-10 pooled over three tunings of each arm); open markers are exploratory ($10$ seeds). A cross marks an arm that reached the target in fewer than half of its seeds, where a FLOPs change is not meaningful.}
+\label{fig:set-forest}
+\end{figure}
+
+\begin{table}[t]
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{Verdicts by family and setting. C: confirmatory, E: exploratory. Numbers are the change in FLOPs-to-target against the tuned baseline at the low and the high target; ``n.r.'': target not reached.}
+\label{tab:set-verdicts}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.12\textwidth} >{\raggedright\arraybackslash}p{0.17\textwidth} >{\raggedright\arraybackslash}p{0.17\textwidth} >{\raggedright\arraybackslash}p{0.17\textwidth} >{\raggedright\arraybackslash}p{0.17\textwidth} >{\raggedright\arraybackslash}p{0.17\textwidth}@{}}
+\toprule
+Family & MNIST & Fashion-MNIST & Deep MLP, SGD & CIFAR-10 pixels & CIFAR-10 CNN\\
+\midrule
+Selective pass & \textbf{works} (C): $-48.5\%$, $-48.8\%$ & \textbf{works at 0.3} (C): $-32.2\%$, $-37.3\%$ & \textbf{works} (E): $-42.8\%$, $-47.3\%$ & \textbf{fails} (E): n.r. & \textbf{fails} (E): n.r.\\[3pt]
+Random rows, same cost & worse than top-loss (C) & worse than top-loss (E) & not run & $15.8$ points \emph{better} (E) & $20.8$ points \emph{better} (E)\\[3pt]
+Deep supervision & \textbf{refuted} (C): $+2.3\%$, $+1.7\%$ & no effect (E): $+3.7\%$, $-3.0\%$ & shift-sized (E): $-12.7\%$, $-8.1\%$ & \textbf{works} (C): $-10.7\%$, $-13.1\%$ & \textbf{works} (C): $-24.5\%$, $-30.4\%$\\[3pt]
+Meeting loss & \textbf{refuted} (C): $+36.9\%$, $+35.5\%$ & (E): $+36.0\%$, $+24.2\%$ & (E): $+129.7\%$, $+83.0\%$ & no effect (E): $+2.9\%$, $-2.9\%$ & (E): n.r.\\[3pt]
+Meeting network & no gain over shallow (E) & (E): $+14.4\%$, $+6.8\%$ over shallow & no shallow control (E) & (E): n.r. & not run\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\caption{The pre-registered verdicts of Studies~4 and~5 (changes in FLOPs-to-target with the interval of each pre-registration; negative is cheaper). The verdict is the overall verdict of \cref{sec:stats} after the reach and accuracy conditions of \cref{sec:rules-settings}; for H16 and H17 the tuning-level guards of prereg-v6 are met as well (\cref{tab:ds-pooled}).}
+\label{tab:set-hyp}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l l l l l l l@{}}
+\toprule
+ & Setting & Comparison & Margin & Low target & High target & Verdict\\
+\midrule
+\input{tables/tab_set_hyp}\\
+\bottomrule
+\end{tabular}}
+\end{table}

@@ -1,9 +1,9 @@
 \chapter{Methods}\label{ch:methods}
 
-This chapter defines the network, the meeting loss and its controls, the selective backward pass, the Selective-Backprop reference arm, and the exact cost of every training step. The experimental protocol (tuning, targets, statistics) follows in \cref{ch:protocol}.
+This chapter defines the network, the meeting loss and its controls, the selective backward pass, the Selective-Backprop reference arm, the networks and the meeting network of the later studies, and the exact cost of every training step. The experimental protocol (tuning, targets, statistics) follows in \cref{ch:protocol}.
 
 \section{Network and training setting}\label{sec:setting}
-All experiments use one multilayer perceptron for MNIST \citep{lecun1998gradient}, written as the composition of a lower part $\Flow$ and an upper part $\Fup$:
+Studies~1 to~3 use one multilayer perceptron for MNIST \citep{lecun1998gradient}, written as the composition of a lower part $\Flow$ and an upper part $\Fup$:
 \begin{align}
 h &= \Flow(x) = W_2\,\sigma(W_1 x + c_1) + c_2 \in\R^{128}, \\
 z &= \Fup(h) = W_4\,\sigma(W_3\,\sigma(h) + c_3) + c_4 \in\R^{10}, \qquad p=\mathrm{softmax}(z),
@@ -87,6 +87,19 @@ $\theta \leftarrow \mathrm{AdamW}(\theta, g)$\;
 
 \section{Selective-Backprop as a reference arm}\label{sec:sb}
 To test the selective pass against a published method and not only against a plain baseline, the report includes a reimplementation of Selective-Backprop \citep{jiang2019selective} that follows the released code. Each incoming batch is forwarded and each row's loss enters a history of the last 1\,024 losses. A row is kept, independently, with probability equal to the share of history entries strictly below its loss, raised to the power $\beta$ (here $\beta=2$, the value fixed in advance; with uniform percentiles the expected kept share is $1/(\beta+1)$). Kept rows wait in a queue, and as soon as the queue holds 128 rows an update is made on them. The first epoch is an ordinary training epoch (priming). The released code runs a second forward pass on the kept rows, and so does this reimplementation. The cost therefore has two parts: one forward pass for every incoming batch (selection) and one full ordinary step for every update. This count, called \emph{uncached}, is the primary one; a \emph{cached} count that charges only the backward part of an update, as an implementation that reuses the selection pass would, is reported next to it. This arm was tuned once (25 trials of the same search as for every other arm), with $\beta$, history length and priming fixed in advance.
+
+\section{Networks and datasets of the later studies}\label{sec:later-networks}
+Study~4 and Study~5 (\cref{ch:settings,ch:deepsup}) repeat the comparisons with other data and networks; the arms, the cost model and the protocol are unchanged.
+\begin{itemize}
+\item \textbf{Fashion-MNIST} \citep{xiao2017fashion}: the same MLP and the same split sizes as MNIST (55\,000 / 5\,000).
+\item \textbf{CIFAR-10 pixels} \citep{krizhevsky2009learning}: the same MLP with $3072$ inputs ($3072\to256\to128\to256\to10$), the training images split $45\,000$ / $5\,000$.
+\item \textbf{CIFAR-10 images with a small CNN}: three $3\times3$ convolutions ($3\to8\to16\to32$ channels, strides $1$, $2$, $2$, padding $1$, an activation after each), then a linear layer of width $128$ that is the middle state $h$ (as in the MLP), an activation, a linear layer of width $256$, an activation and the $10$-way output ($0.30$\,M parameters; no pooling or normalisation, default initialisation). The auxiliary classifier of deep supervision and the meeting loss act on $h$ as before. The selective backward pass is written by hand for the selected rows only, with convolutions through \code{aten.convolution\_backward} so that the FLOP counter sees them; unit tests compare it with autograd.
+\item \textbf{A deep plain MLP trained with SGD}: ten layers of width $128$ on MNIST with SGD (momentum $0.9$); depth $10$ was the smallest depth that trained with default initialisation.
+\end{itemize}
+The activation (ReLU or $\tanh$), the learning rate, the weight decay and the schedule are chosen per arm by the same $25$-trial search as before; for CIFAR-10 the search spaces of the earlier studies are kept.
+
+\section{The meeting network (Study 1b)}\label{sec:mnet-method}
+Instead of adding a loss next to backpropagation, the meeting network trains two chains that meet at a node $k$ of the four-layer MLP ($k=1$, $2$ or $3$). A \emph{forward chain} (layers $0$ to $k-1$) maps the input to a state $u_k(x)$, and a \emph{backward chain} (the mirrored layers, from the label code to the same node) maps the desired output, the one-hot class label $\onehot$, to a state $v_k(c)$ for each class $c$. The meeting loss is a cross-entropy over cosine similarities between $u_k(x)$ and the ten class states $v_k(c)$ with a fixed scale; the other classes' states are the negatives that prevent a collapse. Both chains are trained jointly by this loss, with ordinary backpropagation inside each; the backward chain runs on the ten class codes only, so its cost per step is small and is counted. Two readouts are evaluated: the \emph{matching} readout predicts the class whose state is nearest (arms M$k$m), and the \emph{forward} readout trains the upper layers $k$ to $L-1$ by cross-entropy on the detached meeting state (M$k$f). The node $k$ is fixed before training by an equal-cost rule: the $k$ at which the multiply-adds of the forward part and of the mirrored backward part are closest. Controls are a shallow network with the same forward chain and an ordinary linear readout (S), a table of ten free vectors in place of the backward chain (M1t), and two other label codes of the same information: a fixed random $\pm1$ code of $16$ components (M1h) and a one-hot code with Gaussian noise components (M1n). The group names of \cref{tab:set-mnet} follow this scheme; details are in the repository (\code{docs/notes/meeting-network.md}).
 
 \section{The cost of a step}\label{sec:cost-model}
 Cost is the number of FLOPs of the matrix multiplications of the forward and backward passes, with a multiply--add counted as two operations (\cref{sec:flops}). For the network of \cref{sec:setting} and a batch of $B=128$ rows:

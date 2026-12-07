@@ -34,3 +34,7 @@ Group & to 0.97 & to 0.975 & to 0.97 & to 0.975\\
 \end{table}
 
 \paragraph{What these tables do and do not show.} Removing the warm-up (S20w0, S15w0, and warm-ups of 5 and 10 steps) gives the largest and the most consistent advantages over S30 and S20 in both rounds; warm-up 25 gives clearly less; lower fractions help by a few percent to about $13\%$ against S30; ranking by gradient norm, the Ordered-SGD schedule, a rising fraction and the rescaled gradient do not give a clear further gain. Because 14 arms were compared in the first round and the best was singled out, the first-round point estimates are optimistic, which is why the confirmatory test of Study~3 uses fresh seeds.
+
+\section{Exploratory results of Study 4}
+The exploratory comparisons of the later settings are in \cref{ch:settings} (\cref{tab:set-fmnist-explore,tab:set-deep,tab:set-cifar-mlp,tab:set-cifar-cnn,tab:set-mnet}); each uses $10$ paired seeds and one tuning per arm, with the exceptions stated in the captions. Two points about their reading, repeated here because they are easy to lose: (i) a percentage change next to ``n.r.'' (target not reached) would be the cost of whole runs and is not shown, and the verdict ``fails to reach'' is the result; (ii) the Fashion-MNIST arms S20 and the comparison of S20 with tuned Selective-Backprop at the high target carry a flaw of the same kind (E-037): a miss is charged the whole run, so the change can look like a saving or a loss of a size that is not a measurement.
+

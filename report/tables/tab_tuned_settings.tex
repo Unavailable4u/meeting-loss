@@ -1,0 +1,34 @@
+Fashion-MNIST -- A & t17\_f\_base\_two & relu & 8.56e-04 & 1.12e-05 & cosine &  \\
+\hspace{1.2em}A2 & t18\_f\_base\_two & relu & 2.11e-03 & 7.32e-04 & cosine &  \\
+\hspace{1.2em}B & t17\_f\_deepsup\_two & tanh & 1.03e-03 & 1.57e-05 & cosine & $\lambda_{aux}$=0.357 (linear) \\
+\hspace{1.2em}D & t17\_f\_meet\_two & tanh & 1.38e-03 & 1.88e-04 & cosine & $\lambda_{meet}$=0.0356, $\lambda_{inv}$=0.25 \\
+\hspace{1.2em}S (shallow) & t17\_f\_shallow\_two & relu & 1.98e-03 & 2.88e-05 & cosine &  \\
+\hspace{1.2em}SBT & t17\_f\_sb\_two & relu & 2.07e-03 & 6.06e-03 & cosine &  \\
+\hspace{1.2em}TS20 & t19\_f\_sel20\_two & relu & 1.03e-03 & 6.96e-06 & cosine & kept 0.20, warm-up 0 \\
+\hspace{1.2em}TS50 & t19\_f\_sel50\_two & relu & 1.18e-03 & 4.92e-06 & cosine & kept 0.50, warm-up 0 \\
+\midrule
+Deep MLP, SGD -- A & t20\_dp10\_base\_two & tanh & 7.43e-02 & 5.80e-05 & cosine &  \\
+\hspace{1.2em}A2 & t21\_dp10\_base\_two & tanh & 2.75e-02 & 1.16e-04 & cosine &  \\
+\hspace{1.2em}B & t20\_dp10\_deepsup\_two & tanh & 1.78e-02 & 2.23e-05 & cosine & $\lambda_{aux}$=0.285 (const) \\
+\hspace{1.2em}D & t20\_dp10\_meet\_two & relu & 5.55e-02 & 3.68e-06 & cosine & $\lambda_{meet}$=0.0031, $\lambda_{inv}$=0.01 \\
+\hspace{1.2em}S (selective 30\%) & t20\_dp10\_sel30\_two & tanh & 5.65e-02 & 4.89e-06 & cosine & kept 0.30, warm-up 0 \\
+\hspace{1.2em}M & t20\_dp10\_mn\_fwd\_two & tanh & 3.68e-02 & 3.16e-04 & cosine &  \\
+\midrule
+CIFAR-10 pixels -- A = A1 & t22\_g\_base\_two & relu & 1.39e-03 & 3.54e-03 & cosine &  \\
+\hspace{1.2em}A2 & t23\_g\_base\_two & relu & 7.52e-04 & 4.83e-03 & cosine &  \\
+\hspace{1.2em}A3 & t28\_g\_base\_two & relu & 8.10e-04 & 6.48e-03 & cosine &  \\
+\hspace{1.2em}B = B1 & t22\_g\_deepsup\_two & relu & 1.39e-03 & 4.02e-04 & cosine & $\lambda_{aux}$=0.470 (linear) \\
+\hspace{1.2em}B2 & t26\_g\_deepsup\_two & relu & 1.47e-03 & 1.23e-04 & cosine & $\lambda_{aux}$=0.502 (linear) \\
+\hspace{1.2em}B3 & t27\_g\_deepsup\_two & relu & 1.71e-03 & 2.31e-05 & cosine & $\lambda_{aux}$=0.073 (linear) \\
+\hspace{1.2em}D & t22\_g\_meet\_two & relu & 4.97e-04 & 3.62e-04 & cosine & $\lambda_{meet}$=0.0028, $\lambda_{inv}$=9.11 \\
+\hspace{1.2em}TS30 & t22\_g\_sel30\_two & relu & 1.82e-04 & 8.06e-05 & cosine & kept 0.30, warm-up 0 \\
+\hspace{1.2em}SBT & t22\_g\_sb\_two & relu & 7.36e-03 & 5.32e-05 & constant &  \\
+\hspace{1.2em}S (shallow) & t22\_g\_shallow\_two & relu & 1.14e-03 & 4.74e-04 & cosine &  \\
+\midrule
+CIFAR-10 CNN -- A = A1 & t24\_c\_base\_two & relu & 2.53e-03 & 1.99e-03 & constant &  \\
+\hspace{1.2em}A2 & t25\_c\_base\_two & relu & 3.02e-03 & 5.70e-05 & cosine &  \\
+\hspace{1.2em}A3 & t31\_c\_base\_two & relu & 3.23e-03 & 6.78e-05 & constant &  \\
+\hspace{1.2em}B = B1 & t24\_c\_deepsup\_two & relu & 2.20e-03 & 7.02e-06 & cosine & $\lambda_{aux}$=0.201 (linear) \\
+\hspace{1.2em}B2 & t29\_c\_deepsup\_two & relu & 3.68e-03 & 2.58e-05 & cosine & $\lambda_{aux}$=0.203 (linear) \\
+\hspace{1.2em}B3 & t30\_c\_deepsup\_two & relu & 4.10e-03 & 5.21e-06 & cosine & $\lambda_{aux}$=0.015 (linear) \\
+\hspace{1.2em}D & t24\_c\_meet\_two & tanh & 1.52e-03 & 3.48e-04 & cosine & $\lambda_{meet}$=1.0164, $\lambda_{inv}$=0.52

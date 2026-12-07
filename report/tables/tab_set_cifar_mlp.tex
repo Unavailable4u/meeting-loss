@@ -1,0 +1,15 @@
+A (tuned baseline) & 0.5391 & 10/10 & -- & 9/10 & -- \\
+A2 (second tuning of A) & 0.5420 & 10/10 & -- & 10/10 & -- \\
+S (tuned shallow network) & 0.5399 & 10/10 & -- & 10/10 & -- \\
+B (deep supervision) & 0.5509 & 10/10 & $-19.6$ [$-24.2$, $-14.5$] & 10/10 & $-24.9$ [$-31.6$, $-17.2$] \\
+D (meeting loss) & 0.5386 & 10/10 & $+2.9$ [$-3.6$, $+9.2$] & 10/10 & $-2.9$ [$-7.7$, $+2.7$] \\
+S30 (30\% of the rows by loss) & 0.3430 & 0/10 & \textit{n.r.} & 0/10 & \textit{n.r.} \\
+S50 (50\%) & 0.4762 & 0/10 & \textit{n.r.} & 0/10 & \textit{n.r.} \\
+S70 (70\%) & 0.5233 & 1/10 & $+20.5$ [$+11.9$, $+29.1$] & 0/10 & \textit{n.r.} \\
+S30, 100 warm-up steps & 0.4178 & 0/10 & \textit{n.r.} & 0/10 & \textit{n.r.} \\
+S20 (20\%, no warm-up) & 0.1012 & 0/10 & \textit{n.r.} & 0/10 & \textit{n.r.} \\
+TS30 (30\%, own tuning) & 0.4520 & 0/10 & \textit{n.r.} & 0/10 & \textit{n.r.} \\
+R30 (30\% at random) & 0.5006 & 0/10 & \textit{n.r.} & 0/10 & \textit{n.r.} \\
+SBT (Selective-Backprop, tuned) & 0.2861 & 0/10 & \textit{n.r.} & 0/10 & \textit{n.r.} \\
+M1m (meeting network) & 0.5142 & 0/10 & \textit{n.r.} & 0/10 & \textit{n.r.} \\
+M1f (meeting network, forward readout) & 0.5312 & 8/10 & $+25.6$ [$+15.9$, $+36.1$] & 1/10 & $+18.0$ [$+9.5$, $+27.0$]
