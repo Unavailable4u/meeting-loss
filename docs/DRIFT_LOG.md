@@ -329,3 +329,10 @@ Every time the work moves away from what the plan, hypotheses, or paper say, rec
 - Decision recorded: D-042
 - Docs updated: [x] PLAN  [ ] HYPOTHESES  [ ] METHOD  [x] FINDINGS (F-044)  [ ] LITERATURE  [ ] RISKS  [x] CLAIMS (C-43)  [x] PAPER_DRAFT  [x] DECISIONS (D-042 and its amendment)  [x] EXPERIMENT_LOG (E-051)  [x] CLAUDE.md (test count)  [x] notes/cross-setting-summary.md (the fit conjecture reworded: checked once, not settled)  [x] notes/setting-cifar-wide.md (design for the rest)
 - Experiments invalidated or needing rerun: none.
+
+## DR-040: Novelty wording corrected after the systematic search (D-043)
+- Trigger: evidence from the literature contradicted a statement already written into the paper draft, report and findings (that our CIFAR-10 failure agrees with prior work).
+- What changed: before: the failure was described as consistent with known weaknesses of loss-based selection. After: it is described as a result not predicted by the clean-CIFAR-10 literature, in a different regime, with the Selective-Backprop percentile rule untested there.
+- Decision recorded: D-043
+- Docs updated: [x] PLAN  [ ] HYPOTHESES  [ ] METHOD  [x] FINDINGS (F-044)  [x] LITERATURE  [ ] RISKS  [x] CLAIMS (C-39 annotation)  [x] PAPER_DRAFT  [x] DECISIONS (D-043)  [ ] CLAUDE.md
+- Experiments invalidated or needing rerun: none.
