@@ -139,8 +139,33 @@ Group & final acc.\ & reached & change (\%) & reached & change (\%)\\
 \end{figure}
 
 \begin{keyfinding}
-\textbf{The selective backward pass fails on CIFAR-10 in both networks, and the cause is the choice of rows by loss.} Keeping $30\%$ or $50\%$ of the rows reached neither target in any seed with the MLP or the CNN; random rows at the same cost beat the highest-loss rows by $15.8$ and $20.8$ points. This is exploratory, the variants ran with the baseline's hyper-parameters, and the conjecture that the pass needs a network that fits most rows is neither supported nor refuted (the CNN fits CIFAR-10 only to $64$--$66\%$). Claim C-39.
+\textbf{The selective backward pass fails on CIFAR-10 in both networks, and the cause is the choice of rows by loss.} Keeping $30\%$ or $50\%$ of the rows reached neither target in any seed with the MLP or the CNN; random rows at the same cost beat the highest-loss rows by $15.8$ and $20.8$ points. This is exploratory, the variants ran with the baseline's hyper-parameters, and the conjecture that the pass needs a network that fits most rows is not settled (the CNN fits CIFAR-10 only to $64$--$66\%$); a later check with a wider CNN is in \cref{sec:widecnn}. Claim C-39.
 \end{keyfinding}
+
+\section{A wider CNN that fits the training rows (exploratory)}\label{sec:widecnn}
+The conjecture behind the CIFAR-10 failure was that the selective pass needs a network that fits most of the rows. A first check, run after the studies above, used the same CNN with $16$ channels instead of $8$ ($0.58$\,M parameters; decision D-042, \tierE{}, four paired seeds $5000$--$5003$, no tuning for the width: arms A and B use the tuned hyper-parameters of \cref{sec:cifar-cnn}, S30 and R30 those of A). A probe with one seed had shown that $16$ and $32$ channels reach the \emph{same} validation accuracy as the narrow network ($65.6\%$ in both) but fit $93\%$ of $5\,000$ training rows, so a wider plain CNN without augmentation is no stronger a classifier; a residual network with normalisation reaching $85\%$ would not train in the sandbox and needs a new hand-written backward pass. The rules were fixed before the runs: the premise holds if A fits at least $0.90$ of the rows at the end; S30 \emph{works} if it reaches both targets in at least three of four seeds with at least $10\%$ fewer FLOPs than A. A fifth group, S30 with a $100$-step full-backward warm-up, was added afterwards and is post-hoc.
+
+\begin{table}[t]
+\centering\small
+\caption{Wider CNN (16 channels) on CIFAR-10, means over four paired seeds (\tierE{}). Fit: accuracy on $5\,000$ training rows at the end of the run. GFLOPs to the targets $0.63$ and $0.635$ charge a miss the whole run; the change is against A; $^\dagger$ some seeds missed the target and were charged the whole run.}
+\label{tab:wide}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l rr rrr rrr@{}}
+\toprule
+ & \multicolumn{2}{c}{accuracy (\%)} & \multicolumn{3}{c}{target $0.63$} & \multicolumn{3}{c}{target $0.635$}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}\cmidrule(lr){7-9}
+Group & final val. & fit & GFLOPs & reached & change (\%) & GFLOPs & reached & change (\%)\\
+\midrule
+\input{tables/tab_wide}\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{keyfinding}
+\textbf{The premise was met and the selective pass still failed.} A fits $92\%$ of the training rows by the end of the run, yet S30 stayed at chance level in three of four seeds and reached neither target in any seed; with a warm-up (post-hoc) it learned ($54.7\%$) but also reached no target. Random rows at the same cost learned ($62.4\%$) but were slower than A. Deep supervision needed $16.6\%$ and $16.3\%$ fewer FLOPs than A in all four seeds and ended $4.7$ points higher ($70.3\%$). Claim C-43.
+\end{keyfinding}
+
+\paragraph{What this does and does not show.} The strong form of the conjecture, that the pass works whenever the network fits most training rows, is not supported by this check. It is not refuted: the fit was measured only at the end of the run, when A has overfitted, and early in training, when rows are chosen, the network fits few rows; four seeds and untuned arms cannot detect a moderate effect; and no network reaching $85\%$ validation accuracy was tried. The comparison of S30 and R30 again points at the choice of rows by loss, which agrees with the earlier work on loss-based selection (\cref{sec:related-selection}); whether the highest-loss CIFAR-10 rows are the noisy or hard ones was not tested.
 
 \section{The meeting network (Study 1b)}\label{sec:mnet}
 Study~1 added a loss. Study~1b builds a network in which a forward chain from the input and a backward chain from the desired output meet at a node: the desired output is the one-hot class label, the node is chosen by an equal-cost rule (the multiply-adds of the forward part and of the mirrored backward part are then closest), and both a forward readout and a matching readout are evaluated. Controls are a shallow network with the same forward width (S), a table of ten class prototypes in place of the backward chain (M1t), and codes of the same information as one-hot (M1h, a fixed random code) or with noise (M1n). It was exploratory: $10$ seeds, one tuning per arm, no pre-registration (decision D-030 deferred other networks).

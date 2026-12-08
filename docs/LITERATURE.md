@@ -62,3 +62,24 @@ We do **not** claim: the rule of keeping the highest-loss rows of a minibatch (O
 
 - Deeply-Supervised Nets, `github.com/s9xie/DSN` (Caffe fork): specification only, not run or copied (D-016). License allows educational, research and non-profit use; commercial use needs the university's permission. Notes: `docs/notes/dsn-reference-notes.md`.
 - Selective-Backprop, https://github.com/angelajiang/SelectiveBackprop (last commit 7c41937, 2020-03-11; Apache 2.0), cloned and read 2026-10-27: Python 2.7, CUDA only; selection probability (percentile of loss among the last 1,024 forward losses)^beta, `--prob_pow` default 3, batch 128, first epoch trained with all backward passes (`num_images_to_prime` = number of training images), second forward pass on the selected examples, mean loss over them; top-k, low-k and random-k selector classes exist but the shipped path uses the probabilistic one. Details and the cost per update in our counter: `docs/notes/improve-reference-arms.md`.
+
+## Literature check 2026-12-07 (targeted, run for the open item "completed related-work check"; D-040)
+
+Method: eight web searches (standard mode) on deep supervision with efficiency measures, online batch selection against random, loss-based selection failures, Selective-Backprop variants, the efficiency-metric problem and budgeted training. Abstracts were fetched from the arXiv abstract pages of the papers below; **full texts were not read**, so they are cited only for what the abstracts say. Not a systematic review (no stated database list, inclusion rules or screening).
+
+| Citation | arXiv | What the abstract says | Use here |
+|---|---|---|---|
+| Mindermann et al., "Prioritized Training on Points that are Learnable, Worth Learning, and Not Yet Learnt" (ICML 2022; already in the bibliography) | 2206.07137 | High-loss points are often noisy (not learnable) or less task-relevant; proposes RHO-LOSS | Agrees with our CIFAR-10 failure of loss-based row selection (C-39); the noise explanation is **not tested** by us |
+| Hu, Hu, Liu, Hooker, Yosinski, "When does loss-based prioritization fail?" (workshop preprint, 2021) | 2107.07741 | Loss-based acceleration methods degrade on noisy and corrupted data | Same; prior work, so the failure is not claimed as new |
+| Balles, Archambeau, Zappella, "A Negative Result on Gradient Matching for Selective Backprop" (2023 preprint) | 2312.05021 | Neither loss-based nor gradient-matching selection in Selective Backprop consistently beats a random baseline | Same; the closest prior statement of our random-rows control |
+| Wang, Lee, Tu, Lazebnik, "Training Deeper Convolutional Networks with Deep Supervision" (2015 preprint) | 1505.02496 | Auxiliary supervision on intermediate layers makes training deeper networks easier; better ImageNet and Places classification | Background for deep supervision (C-37); judged by accuracy, not FLOPs |
+| Dehghani et al., "The Efficiency Misnomer" (ICLR 2022; already in the bibliography) | 2110.12894 | Cost indicators (parameters, FLOPs, speed) can contradict each other | Supports reporting FLOPs and time separately (C-23) |
+| Li, Yumer, Ramanan, "Budgeted Training" (ICLR 2020) | 1905.04753 | Under a fixed budget the learning-rate schedule must fit the budget; linear decay is robust | Not cited in the paper: our schedule is a tuned cosine or linear choice per arm; a possible threat if the budget (3,000 steps) interacts with the schedule |
+| Paul, Ganguli, Dziugaite, "Deep Learning on a Data Diet" (NeurIPS 2021) | 2107.07075 | EL2N scores early in training allow pruning half of CIFAR-10 | Not cited: concerns dataset pruning, and the abstract does not say what it says about the highest scores |
+
+Findings of the check:
+1. **Deep supervision in counted FLOPs-to-target against a tuned baseline.** No paper found that measures this. The search is targeted and abstract-level; the paper words the claim as "we did not find" (C-37), never as "first".
+2. **Loss-based selection failing against random** is prior work (three papers). Our CIFAR-10 result (C-39) is consistent with it; the contribution is the FLOPs-matched map in the same protocol, with confirmed successes on MNIST-like data (C-21, C-24, C-28) and the same control on both sides. Wording changed in the paper draft (Sec. 2) and the report (chapter 2).
+3. **Not tested by us:** whether the highest-loss CIFAR-10 rows are the noisy ones. A label-noise check (flip a known share of MNIST labels and see whether the selective pass degrades the way it does on CIFAR-10) would test it directly and is cheap; it is listed as a possible experiment.
+4. **Still to do before submission:** a protocol-driven search with stated queries, databases and dates; full-text reads of the three loss-based-selection papers; checking whether published Selective-Backprop and OHEM results on CIFAR-10 report the same failure at small networks.
+

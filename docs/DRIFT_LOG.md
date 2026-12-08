@@ -315,3 +315,17 @@ Every time the work moves away from what the plan, hypotheses, or paper say, rec
 - Decision recorded: D-040
 - Docs updated: [x] PLAN  [ ] HYPOTHESES  [ ] METHOD  [x] FINDINGS (unchanged)  [ ] LITERATURE  [ ] RISKS  [x] CLAIMS  [x] PAPER_DRAFT  [x] FIGURES  [x] DECISIONS (D-040)  [x] notes (`cross-setting-summary.md`)  [ ] CLAUDE.md
 - Experiments invalidated or needing rerun: none.
+
+## DR-038: Wall-clock study added (exploratory, D-041)
+- Trigger: a new experiment not in `docs/PLAN.md` (open item 2); no change to hypotheses, thresholds, baselines, tuning or method.
+- What changed: before: C-23 rests on a derived time per step, no measured time to target. After: a measured time to target on MNIST for A1, S30, S20w0, SBT, with the reading rule fixed before the run (D-041).
+- Decision recorded: D-041
+- Docs updated: [x] PLAN  [ ] HYPOTHESES  [ ] METHOD  [x] FINDINGS (F-043)  [ ] LITERATURE  [x] RISKS (R-22 partly closed)  [x] CLAIMS (C-23 annotated, C-42)  [x] PAPER_DRAFT  [x] DECISIONS (D-041 and its amendment)  [x] EXPERIMENT_LOG (E-050)  [x] CLAUDE.md (test count)
+- Experiments invalidated or needing rerun: none.
+
+## DR-039: Wider-CNN exploratory test added (D-042)
+- Trigger: a new experiment not in `docs/PLAN.md` (open item 1); no change to hypotheses, thresholds, baselines, tuning or method.
+- What changed: before: the explanation that the selective pass fails on CIFAR-10 because the network fits few rows was untested. After: a four-seed exploratory check with a 16-channel CNN that fits 93% of training rows (rules fixed before the runs, D-042); the stronger-accuracy network stays untested.
+- Decision recorded: D-042
+- Docs updated: [x] PLAN  [ ] HYPOTHESES  [ ] METHOD  [x] FINDINGS (F-044)  [ ] LITERATURE  [ ] RISKS  [x] CLAIMS (C-43)  [x] PAPER_DRAFT  [x] DECISIONS (D-042 and its amendment)  [x] EXPERIMENT_LOG (E-051)  [x] CLAUDE.md (test count)  [x] notes/cross-setting-summary.md (the fit conjecture reworded: checked once, not settled)  [x] notes/setting-cifar-wide.md (design for the rest)
+- Experiments invalidated or needing rerun: none.

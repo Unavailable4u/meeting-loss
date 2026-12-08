@@ -225,9 +225,52 @@ def table_tuned_settings():
     write("tab_tuned_settings.tex", L)
 
 
+def table_timing():
+    """Measured time to target against FLOPs to target on MNIST (E-050): results/processed/timing_w1_1t.csv (loader included), _1t_preload.csv."""
+    L = []
+    for si, (lab, f) in enumerate([("Loader included", "timing_w1_1t"), ("Images in memory", "timing_w1_1t_preload")]):
+        df = read(f)
+        ch, pu = df[(df.comparison == "change") & (df.ref == "A1")], df[df.comparison == "per_update"]
+        if si:
+            L.append("\\midrule")
+        for i, arm in enumerate(["S30", "S20w0", "SBT"]):
+            c = {t: ch[(ch.arm == arm) & (ch.target == t)].iloc[0] for t in (0.97, 0.975)}
+            ratio = pu[pu.arm == arm].iloc[0].ratio_to_A1
+            cells = [chg(c[t].time_pct, c[t].time_lo, c[t].time_hi) for t in (0.97, 0.975)]
+            cells += [chg(c[t].flops_pct, c[t].flops_lo, c[t].flops_hi) for t in (0.97, 0.975)]
+            L.append(f"{lab if i == 0 else ''} & {arm} & " + " & ".join(cells) + f" & {ratio:.2f} \\\\")
+    write("tab_timing.tex", L)
+
+
+def table_wide():
+    """Wider CNN on CIFAR-10 (E-051): results/processed/wide_j1.csv, four seeds."""
+    df = read("wide_j1")
+    lab = {"A": "A (baseline)", "B": "B (deep supervision)", "S30": "S30 (top 30\\% loss rows)", "R30": "R30 (random 30\\% rows)",
+           "S30w100": "S30w100 (post-hoc)"}
+    a = df[df.group == "A"].iloc[0]
+    L = []
+    for g in ["A", "B", "S30", "R30", "S30w100"]:
+        r = df[df.group == g]
+        if r.empty:
+            continue
+        r = r.iloc[0]
+        cells = []
+        for t in ("0.63", "0.635"):
+            reached = int(r[f"reached_{t}"])
+            gf = r[f"gflops_{t}"]
+            if g == "A":
+                cells.append(f"{gf:.0f} & {reached}/4 & --")
+            elif reached == 0:
+                cells.append(f"{NR} & {reached}/4 & {NR}")
+            else:
+                cells.append(f"{gf:.0f} & {reached}/4 & {sg(100 * (gf / a[f'gflops_{t}'] - 1))}" + ("$^\\dagger$" if reached < 4 else ""))
+        L.append(f"{lab[g]} & {100 * r.final_val:.1f} & {100 * r.train_fit:.1f} & " + " & ".join(cells) + " \\\\")
+    write("tab_wide.tex", L)
+
+
 def main():
     table_fmnist_explore(); table_fmnist_confirm(); table_deep(); table_cifar_mlp(); table_cifar_cnn(); table_mnet(); table_hyp()
-    table_ds_v5(); table_ds_v6(); table_tuned_settings()
+    table_ds_v5(); table_ds_v6(); table_tuned_settings(); table_timing(); table_wide()
     print("wrote", sorted(p.name for p in OUT.glob("tab_set_*.tex")) + sorted(p.name for p in OUT.glob("tab_ds_*.tex")))
 
 

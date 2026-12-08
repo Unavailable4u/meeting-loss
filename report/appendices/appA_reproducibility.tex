@@ -29,7 +29,7 @@ The figure scripts import the repository's \code{src} package; \code{src/prereg3
 \begin{table}[h]
 \centering\small
 \caption{Seed ranges by purpose. No seed is used for both tuning and evaluation, and the exploratory seeds are never reused in a confirmatory test.}
-\begin{tabular}{@{}l l@{}}
+\begin{tabular}{@{}p{0.52\textwidth} p{0.44\textwidth}@{}}
 \toprule
 Purpose & Seeds\\
 \midrule
@@ -49,6 +49,8 @@ CIFAR-10 CNN: setting study 4 (exploratory) & 3200--3209\\
 prereg-v5 (confirmatory): MLP, CNN & 3300--3319; 3400--3419\\
 prereg-v6 (confirmatory): MLP, CNN & 3500--3519; 3600--3619\\
 Selection seeds of tunings t26 to t31 & 26000/26001, \dots, 31000/31001\\
+Wall-clock time to target (exploratory, E-050) & 4000--4009 (one thread), 4000--4004 (two threads)\\
+Wider CNN on CIFAR-10 (exploratory, E-051) & 5000--5003\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -57,5 +59,8 @@ Selection seeds of tunings t26 to t31 & 26000/26001, \dots, 31000/31001\\
 \begin{itemize}
 \item \textbf{Numbers.} Every number in the report tables and figures was recomputed from the raw logs by the scripts above; the recomputed values reproduce the values in the repository's experiment log for Study 1 (E-008), Study 2 (E-022) and Study 3. The repository's own documents record the verdicts of H8--H10 (\code{docs/HYPOTHESES.md}, E-027 in \code{docs/EXPERIMENT\_LOG.md}, F-025 in \code{docs/FINDINGS.md}, drift entry DR-018); they were added in commit \code{c6d8ce5}, after the analysis commit, and the recomputation here gives the same verdicts.
 \item \textbf{Unit tests.} 601 test cases passed on 6 December 2026 (\code{pytest tests/}; the count was 244 on 25 November 2026 and has grown with the code of Studies 4 and 5). No test or source file changed in the update of this report.
+\item \textbf{Wall-clock runs.} The scripts \code{time\_to\_target} and \code{analyze\_timing} in \code{scripts/} (E-050). Raw logs are in \code{results/raw/timing\_w1/}; two sets are kept there and not used: the runs of the first machine (a 2.30\,GHz host; the sandbox was moved to a 2.10\,GHz host during the study) and a two-thread attempt that overlapped with a test script. The MNIST files used are not those of the original runs' machine: they were downloaded again from a public mirror and their MD5 sums equal the official ones; a rerun of A1 with seed 2300 gives the same FLOPs and a final accuracy within $0.2$ points of the logged run (a different machine and library version).
+\item \textbf{Wider-CNN runs.} The scripts \code{run\_wide}, \code{analyze\_wide} and \code{probe\_wide} in \code{scripts/} (E-051). CIFAR-10 and MNIST were downloaded again from public GitHub mirrors (the sandbox cannot reach the original hosts); the file MD5 sums equal the official ones. The runs of the main set were started on one host and finished on another after a pause of the sandbox; only FLOPs and accuracy are used from them.
+\item \textbf{Literature check of 7 December 2026.} Three references (\code{wang2015training}, \code{hu2021loss}, \code{balles2023negative}) were added after reading their abstract pages only; the full texts were not read. The search was targeted and not systematic.
 \item \textbf{Bibliography.} 29 of the 31 entries were checked against web sources (publisher, proceedings, arXiv or DOI registry pages) on 25 November 2026: authors and their order, title, venue, year, and volume and page range where a page gave them; the other two (Lee et al., DTP, and Kaddour et al.) were checked on 31 October 2026. Corrections made in that check are expanded author lists (the PyTorch, Benchmarking Neural Network Training Algorithms, Accounting for Variance and Prioritized Training papers), the ICLR author order of \citet{dehghani2022efficiency}, and added volumes and page ranges. Page ranges that no fetched page gave are left out (NeurIPS papers, the PyTorch paper). The literature review is a focused one and the systematic related-work check listed in \code{docs/LITERATURE.md} remains open (\cref{sec:future}).
 \end{itemize}
