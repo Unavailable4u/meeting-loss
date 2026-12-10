@@ -156,7 +156,7 @@ def test_cnn_learns_on_a_separable_task(monkeypatch):
 
 # ------------------------------------------------------------------ sweep arms, probe
 def test_cnn_sweep_arms():
-    assert set(sweep.CNN_SWEEP_ARMS) == {"c_base", "c_deepsup", "c_meet", "c_sel30"}
+    assert set(sweep.CNN_SWEEP_ARMS) == {"c_base", "c_deepsup", "c_meet", "c_sel30", "c_sb", "c_sb1"}   # c_sb, c_sb1: D-047
     for new, old in sweep.CNN_SWEEP_ARMS.items():
         arm, fixed, extra = sweep.SWEEP_ARMS[old]
         arm2, fixed2, extra2 = sweep.SWEEP_ARMS[new]

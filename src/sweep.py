@@ -149,7 +149,9 @@ for _new, _old in CIFAR_SWEEP_ARMS.items():
 # Setting study 4 (D-037): the small CNN on CIFAR-10 (dataset name cifar10cnn, src/convnet.py, 8 base channels). Tag t24: arms c_base (A), c_deepsup (B),
 # c_meet (D), 25 trials x 2 selection seeds, 3,000 steps, selection target = the high target of the dataset; t25: a second tuning of c_base; c_sel30 (the
 # selective backward pass at 0.3, tuned) is defined for a follow-up tag and is not part of t24.
-CNN_SWEEP_ARMS = {"c_base": "base", "c_deepsup": "deepsup", "c_meet": "meet", "c_sel30": "selective30w0"}
+# t32 (D-047): Selective-Backprop tuned on the CNN, beta 2 (as t11, t17, t22) and beta 1 (`sb_beta1`).
+SWEEP_ARMS["sb_beta1"] = ("sb", {"sb_beta": 1.0, "sb_history": 1024}, {})
+CNN_SWEEP_ARMS = {"c_base": "base", "c_deepsup": "deepsup", "c_meet": "meet", "c_sel30": "selective30w0", "c_sb": "sb", "c_sb1": "sb_beta1"}
 for _new, _old in CNN_SWEEP_ARMS.items():
     _arm, _fixed, _extra = SWEEP_ARMS[_old]
     SWEEP_ARMS[_new] = (_arm, {**_fixed, "dataset": "cifar10cnn", "conv_channels": 8}, _extra)

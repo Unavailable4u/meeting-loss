@@ -129,3 +129,46 @@ def test_rowloss_analysis_and_hook(monkeypatch):
     cfg0 = dict(cfg)
     log0, *_ = run_rowloss.run_one(cfg0, 0.0)
     assert [r["val_acc"] for r in log0] == [r["val_acc"] for r in plain]
+
+
+def test_sb_model_factory_and_h2_rules():
+    """D-047 / DR-044: run_sb builds the CNN only for dataset cifar10cnn; the h2 tag, its sweep arms and its margin verdicts."""
+    import numpy as np
+    import torch
+    import src.sb as sb
+    import src.sweep as sw
+    import exploratory.setting as st
+    from src.convnet import ConvNet
+    from src.model import MeetNet
+
+    assert isinstance(sb.sb_model({"dataset": "cifar10cnn", "conv_channels": 8}), ConvNet)
+    assert sb.sb_model({"dataset": "cifar10cnn", "conv_channels": 16}).channels == 16
+    mlp = sb.sb_model({"act": "relu"})
+    assert isinstance(mlp, MeetNet) and [p.shape for p in mlp.parameters()] == [p.shape for p in MeetNet(arm="sb", act="relu", d_in=784).parameters()]
+    # a short Selective-Backprop run on the CNN, on random tensors (batches of 32)
+    g = torch.Generator().manual_seed(0)
+    x, y = torch.randn(256, 3072, generator=g), torch.randint(0, 10, (256,), generator=g)
+    loader = [(x[i:i + 32], y[i:i + 32]) for i in range(0, 256, 32)]
+    cfg = dict(arm="sb", seed=1, act="relu", lr=1e-3, wd=1e-4, batch_size=32, max_steps=16, eval_every=8, lr_schedule="constant", low_lr_mult=1.0,
+               sb_beta=1.0, sb_history=64, dataset="cifar10cnn", conv_channels=8, device="cpu", warmup_steps=0, lam_aux=0.3, aux_sched="const",
+               aux_gamma=0.0, aux_lr_decay="none")
+    log = sb.run_sb(cfg, "cpu", data=(loader, loader))
+    assert log and log[-1]["flops"] > 0 and 0 <= log[-1]["val_acc"] <= 1
+    # sweep arms and the tag
+    assert sw.SWEEP_ARMS["c_sb"][1]["sb_beta"] == 2.0 and sw.SWEEP_ARMS["c_sb1"][1]["sb_beta"] == 1.0
+    assert sw.arm_dataset("c_sb") == "cifar10cnn" and sw.SWEEP_ARMS["c_sb"][0] == "sb"
+    spec = st.tag_spec("h2")
+    assert spec["seeds"] == tuple(range(3200, 3210)) and spec["t_main"] == "t32" and spec["refs_from"] == "h1"
+    assert set(st.groups_of("h2")) == {"SBT2", "SBT1"} and st.tuned_path("h2", "SBT1") == "configs/tuned/t32_c_sb1_two.yaml"
+    # verdicts on synthetic scores: a group that is 30% cheaper everywhere HOLDS, one that never reaches FAILS TO REACH
+    T = (0.63, 0.635)
+    def grp(f, reached=True, final=0.62):
+        n = 10
+        base = np.linspace(0.9, 1.1, n) * 1e12
+        return dict(seeds=list(range(n)), flops={t: list(base * f) for t in T}, steps={t: [1000] * n for t in T},
+                    reached={t: [reached] * n for t in T}, final=[final] * n, readouts={}, name="x")
+    scores = {"A": grp(1.0), "A2": grp(1.0), "S30": grp(1.0), "R30": grp(1.0), "SBT2": grp(0.7), "SBT1": grp(1.0, reached=False)}
+    res = st.analyze_h2(scores, T, n_boot=200)
+    assert res["variants"]["SBT2"]["verdict"] == "HOLDS" and res["primary"] == "HOLDS"
+    assert res["variants"]["SBT1"]["verdict"] == "FAILS TO REACH"
+    assert "primary group SBT2" in st.report_h2(scores, res)

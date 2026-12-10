@@ -71,6 +71,15 @@ def forward_flops(model, x):
     return fc.get_total_flops()
 
 
+def sb_model(cfg):
+    """The network of a Selective-Backprop run: the MLP (arm A's network) or, for `dataset: cifar10cnn` (D-047, DR-044), the small CNN of
+    src/convnet.py with `conv_channels` channels. Every MLP run builds exactly what it built before."""
+    if cfg.get("dataset") == "cifar10cnn":
+        from src.convnet import ConvNet
+        return ConvNet(arm="base", channels=cfg.get("conv_channels", 8), act=cfg.get("act", "relu"))
+    return MeetNet(arm="sb", act=cfg.get("act", "relu"), d_in=input_dim(cfg))
+
+
 def run_sb(cfg, device="cpu", data=None):
     """Train one Selective-Backprop run; returns the log (same row format as src.train.run, plus the extra keys
     flops_cached, n_fwd, rows_seen, sel_rate, queue)."""
@@ -79,7 +88,7 @@ def run_sb(cfg, device="cpu", data=None):
         from src.data import get_data               # imported lazily: needs torchvision
         data = get_data(cfg["batch_size"], cfg["seed"], **({"dataset": cfg["dataset"]} if "dataset" in cfg else {}))
     train_loader, val_loader = data
-    model = MeetNet(arm="sb", act=cfg.get("act", "relu"), d_in=input_dim(cfg)).to(device)
+    model = sb_model(cfg).to(device)
     opt, sched = build_optimizer(model, cfg)
 
     beta, size = cfg.get("sb_beta", 2.0), cfg.get("sb_history", 1024)

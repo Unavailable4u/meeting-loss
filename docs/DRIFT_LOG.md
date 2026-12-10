@@ -361,3 +361,12 @@ Every time the work moves away from what the plan, hypotheses, or paper say, rec
 - Decision recorded: D-046
 - Docs updated: [x] PLAN  [ ] HYPOTHESES  [ ] METHOD  [x] FINDINGS (F-046)  [ ] LITERATURE  [ ] RISKS  [x] CLAIMS (C-45)  [x] PAPER_DRAFT  [x] DECISIONS (D-046)  [x] EXPERIMENT_LOG (E-053)  [x] CLAUDE
 - Experiments invalidated or needing rerun: none.
+
+
+## DR-044: Selective-Backprop gets a model factory for the CIFAR-10 CNN, and the setting tag h2 is added (D-047)
+- Date: 2026-12-10
+- Trigger: change in `src/` (the model that `run_sb` builds) and a new setting tag; no change to hypotheses, thresholds, baselines or method.
+- What changed: before: `run_sb` always built the MLP `MeetNet`; D-044 ran SB on the CNN by replacing the factory from outside. After: `run_sb` builds `ConvNet(arm="base", channels=conv_channels)` when the config says `dataset: cifar10cnn`, and the MLP otherwise; every MLP run is bit-identical (`scripts/verify_regression.py`, a test).
+- Decision recorded: D-047
+- Docs updated: [x] PLAN  [ ] HYPOTHESES  [ ] METHOD  [ ] FINDINGS  [ ] LITERATURE  [ ] RISKS  [ ] CLAIMS  [ ] PAPER_DRAFT  [x] DECISIONS (D-047)  [ ] EXPERIMENT_LOG  [x] CLAUDE
+- Experiments invalidated or needing rerun: none (E-052 part 1 used the same model through the outside patch).
