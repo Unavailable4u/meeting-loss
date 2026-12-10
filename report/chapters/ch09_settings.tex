@@ -211,6 +211,34 @@ Label noise of $20\%$ turns the selective pass's saving into a cost, and does no
 
 Noisy rows are thus a possible mechanism for the loss of the saving, but the experiment says nothing about whether the highest-loss CIFAR-10 rows are noisy.
 
+\section{Are the highest-loss rows noisy? A per-row study (exploratory)}\label{sec:rowloss}
+The explanation given for the failure of loss-based selection is that the highest-loss rows are mislabelled or ambiguous, and the literature shows it only where labels were flipped on purpose (\cref{ch:background}). Decision D-046 fixed a direct test before any run (\tierE{}): the tuned baseline of the 8-channel CNN, ten seeds, in two conditions, clean labels and $10\%$ of the training labels replaced by a random other class (one fixed pattern, $4\,474$ of $45\,000$ rows). At steps $500$ to $3\,000$ the loss of every training row was stored. $T$ is the $30\%$ of rows with the highest loss.
+
+\begin{table}[t]
+\centering\small
+\caption[Per-row loss on the CIFAR-10 CNN]{Per-row loss on the CIFAR-10 CNN, ten seeds per condition (\tierE{}). Jaccard and Spearman: mean over the $45$ pairs of seeds, clean labels (the value for independent sets is $0.18$). Core: share of rows in $T$ in at least $9$ of $10$ seeds (chance $0.014\%$). Recall and precision: share of the flipped rows inside $T$, and share of $T$ that is flipped (at most $0.33$), labels $10\%$ flipped.}
+\label{tab:rowloss}
+\begin{tabular}{@{}r rrr rr@{}}
+\toprule
+ & \multicolumn{3}{c}{clean labels} & \multicolumn{2}{c}{10\% flipped}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+Step & Jaccard & Spearman & core (\%) & recall & precision\\
+\midrule
+\input{tables/tab_rowloss}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+By the rules of D-046 the set is \emph{partly stable} across seeds (Jaccard index $0.35$ at step $3\,000$, between the limits $0.3$ and $0.5$; $0.49$ at step $500$) and the loss ranking \emph{partly} finds the flipped rows (recall $0.799$, $0.001$ under the limit of $0.8$). The third rule, a detector of noise-like rows (mean probability of the label below $0.05$), was \emph{not valid}: it found $10.8\%$ of the flipped rows, because a network at $62\%$ accuracy gives a flipped label a probability near $0.11$, not near zero, so no verdict on noise-likeness is drawn from it.
+
+A descriptive comparison, chosen after the detector failed and therefore post-hoc, uses the loss itself. The median flipped row has a mean loss of $2.19$ over the ten seeds; the median of $T$ in clean data is $0.65$, the $70$th percentile of all clean rows $0.38$ and the $99$th $1.97$, and only $0.68\%$ of the clean rows (about $300$) reach the loss of the median flipped row.
+
+\begin{keyfinding}
+The highest-loss $30\%$ of the clean CIFAR-10 rows are mostly moderate-loss rows, far below what flipped labels reach, and they are only partly the same rows from seed to seed. A noise mechanism of the size of a $10\%$ flip does not look like the cause of the failure of the selective pass on clean CIFAR-10; the rows it selects are the ones the network currently gets wrong or half right, $38\%$ of the data at this accuracy. Noise of lower prevalence or instance-dependent noise is not excluded, and there is no ground truth for CIFAR-10 labels here. Claim C-45.
+\end{keyfinding}
+
+A selective pass on noisy CIFAR-10 would spend about a quarter of its slots on flipped rows ($0.265$ of $T$), which agrees with the MNIST result of \cref{sec:sbnoise}.
+
 \section{The meeting network (Study 1b)}\label{sec:mnet}
 Study~1 added a loss. Study~1b builds a network in which a forward chain from the input and a backward chain from the desired output meet at a node: the desired output is the one-hot class label, the node is chosen by an equal-cost rule (the multiply-adds of the forward part and of the mirrored backward part are then closest), and both a forward readout and a matching readout are evaluated. Controls are a shallow network with the same forward width (S), a table of ten class prototypes in place of the backward chain (M1t), and codes of the same information as one-hot (M1h, a fixed random code) or with noise (M1n). It was exploratory: $10$ seeds, one tuning per arm, no pre-registration (decision D-030 deferred other networks).
 

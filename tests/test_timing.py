@@ -91,3 +91,41 @@ def test_noise_flip_and_verdicts():
     T = an.CNN_TARGETS
     mk = lambda fl, rc: dict(flops={t: fl for t in T}, reached={t: rc for t in T})
     assert an.cnn_verdict(dict(A=mk(100, 4), SB2=mk(80, 4), SB1=mk(1000, 1)))== dict(SB2="works", SB1="fails to reach")
+
+
+def test_rowloss_analysis_and_hook(monkeypatch):
+    """D-046: the top-set, Jaccard, calibration and verdict rules; recording per-row losses does not change the run."""
+    import numpy as np
+    import yaml
+    import run_rowloss
+    import analyze_rowloss as ar
+    import src.train as tr
+    from time_to_target import preloaded_data
+
+    v = np.arange(100, dtype=float)
+    m = ar.top_mask(v)
+    assert m.sum() == 30 and m[70:].all() and not m[:70].any()
+    same = np.stack([v] * 10)
+    st = ar.stability(same)
+    assert st["jaccard"] == 1.0 and abs(st["spearman"] - 1.0) < 1e-12 and st["core_share"] == 0.3
+    rng = np.random.default_rng(0)
+    ind = np.stack([rng.permutation(5000).astype(float) for _ in range(6)])
+    assert abs(ar.stability(ind)["jaccard"] - 0.176) < 0.01        # independence value 0.3 / 1.7
+    flipped = np.zeros(100, bool)
+    flipped[70:80] = True
+    cal = ar.calibration(np.stack([v]), flipped)
+    assert cal["recall"] == 1.0 and abs(cal["precision"] - 10 / 30) < 1e-12
+    assert ar.stability_verdict(0.5) == "stable" and ar.stability_verdict(0.2999) == "seed-specific" and ar.stability_verdict(0.4) == "partly stable"
+    assert ar.calibration_verdict(0.8) == "finds flipped rows" and ar.calibration_verdict(0.4999) == "does not" and ar.calibration_verdict(0.6) == "partly"
+    assert ar.noise_verdict(0.05, 0.4) == "measure not valid" and ar.noise_verdict(0.0999, 0.6) == "mostly not noise-like"
+    assert ar.noise_verdict(0.25, 0.6) == "noise-like" and ar.noise_verdict(0.15, 0.6) == "unclear"
+    assert ar.suspects(-np.log(np.array([[0.04, 0.06]]))).tolist() == [True, False]
+    cfg = yaml.safe_load(open(run_rowloss.REPO / run_rowloss.CONFIG))
+    cfg.update(seed=5300, device="cpu", max_steps=100, eval_every=50)
+    plain = tr.run(cfg, "cpu", data=preloaded_data(cfg))
+    monkeypatch.setattr(run_rowloss, "CHECK_EVERY", 1)
+    log, loss, steps, y, fl, _ = run_rowloss.run_one(cfg, 0.1)
+    assert steps.tolist() == [50, 100] and loss.shape == (2, 45000) and 4000 < fl.sum() < 5000
+    cfg0 = dict(cfg)
+    log0, *_ = run_rowloss.run_one(cfg0, 0.0)
+    assert [r["val_acc"] for r in log0] == [r["val_acc"] for r in plain]

@@ -295,9 +295,21 @@ def table_sbnoise():
     write("tab_noise.tex", L)
 
 
+def table_rowloss():
+    """Per-row loss study (E-053): results/processed/rowloss.csv, one row per checkpoint."""
+    df = read("rowloss")
+    def get(cond, metric, step):
+        return float(df[(df.condition == cond) & (df.metric == metric) & (df.step == step)].value.iloc[0])
+    L = []
+    for st in sorted(df[df.metric == "jaccard"].step.unique()):
+        L.append(f"{st} & {get('C', 'jaccard', st):.2f} & {get('C', 'spearman', st):.2f} & {100 * get('C', 'core_share', st):.1f} & "
+                 f"{get('N10', 'recall', st):.2f} & {get('N10', 'precision', st):.2f} \\\\")
+    write("tab_rowloss.tex", L)
+
+
 def main():
     table_fmnist_explore(); table_fmnist_confirm(); table_deep(); table_cifar_mlp(); table_cifar_cnn(); table_mnet(); table_hyp()
-    table_ds_v5(); table_ds_v6(); table_tuned_settings(); table_timing(); table_wide(); table_sbnoise()
+    table_ds_v5(); table_ds_v6(); table_tuned_settings(); table_timing(); table_wide(); table_sbnoise(); table_rowloss()
     print("wrote", sorted(p.name for p in OUT.glob("tab_set_*.tex")) + sorted(p.name for p in OUT.glob("tab_ds_*.tex")))
 
 
