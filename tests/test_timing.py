@@ -76,3 +76,18 @@ def test_wide_verdicts():
     res["S30"] = mk(85, 4); res["B"] = mk(95, 4)
     v = aw.verdicts(res)
     assert v["S30"] == "works" and v["B"].startswith("does not help")
+
+
+def test_noise_flip_and_verdicts():
+    import torch
+    import analyze_sbnoise as an
+    import run_sbnoise as rn
+    y = torch.randint(0, 10, (20000,))
+    y2, flip = rn.flip_labels(y, 0.2, 3)
+    assert abs(flip.float().mean().item() - 0.2) < 0.01 and bool((y2[flip] != y[flip]).all()) and bool((y2[~flip] == y[~flip]).all())
+    assert torch.equal(rn.flip_labels(y, 0.2, 3)[0], y2) and not torch.equal(rn.flip_labels(y, 0.2, 4)[0], y2)
+    assert an.noise_verdict(0.80, 0.90)[1] == "noise reproduces the failure" and an.noise_verdict(0.90, 0.91)[1] == "noise does not"
+    assert an.noise_verdict(0.90, 0.94)[1] == "partial"
+    T = an.CNN_TARGETS
+    mk = lambda fl, rc: dict(flops={t: fl for t in T}, reached={t: rc for t in T})
+    assert an.cnn_verdict(dict(A=mk(100, 4), SB2=mk(80, 4), SB1=mk(1000, 1)))== dict(SB2="works", SB1="fails to reach")
