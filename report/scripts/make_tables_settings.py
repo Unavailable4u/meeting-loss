@@ -268,9 +268,36 @@ def table_wide():
     write("tab_wide.tex", L)
 
 
+def table_sbnoise():
+    """Selective-Backprop on the CIFAR-10 CNN and label noise on MNIST (E-052): results/processed/sb_cnn.csv, noise_mnist.csv."""
+    df = read("sb_cnn")
+    a = df[df.group == "A"].iloc[0]
+    lab = {"A": "A (baseline)", "SB2": "Selective-Backprop, $\\beta=2$", "SB1": "Selective-Backprop, $\\beta=1$"}
+    L = []
+    for g in ["A", "SB2", "SB1"]:
+        r = df[df.group == g].iloc[0]
+        cells = []
+        for t in ("0.63", "0.635"):
+            gf, rc = r[f"gflops_{t}"], int(r[f"reached_{t}"])
+            cells.append(f"{gf:.0f} & {rc}/4 & " + ("--" if g == "A" else sg(100 * (gf / a[f'gflops_{t}'] - 1)) + ("$^\\dagger$" if rc < 4 else "")))
+        L.append(f"{lab[g]} & {100 * r.final_val:.1f} & {100 * r.keep_rate:.0f} & " + " & ".join(cells) + " \\\\")
+    write("tab_sb_cnn.tex", L)
+    dn = read("noise_mnist")
+    lab = {"A": "A (baseline)", "S30": "S30 (top 30\\% loss rows)", "R30": "R30 (random 30\\% rows)"}
+    L = []
+    for p in (0.0, 0.2):
+        base = dn[(dn.noise == p) & (dn.group == "A")].iloc[0]
+        if p:
+            L.append("\\midrule")
+        for i, g in enumerate(["A", "S30", "R30"]):
+            r = dn[(dn.noise == p) & (dn.group == g)].iloc[0]
+            L.append(f"{('%.0f' % (100 * p)) + chr(92) + '%' if i == 0 else ''} & {lab[g]} & {100 * r.final_val:.1f} & {r.gflops_target:.0f} & " + ("--" if g == "A" else sg(100 * (r.gflops_target / base.gflops_target - 1))) + " \\\\")
+    write("tab_noise.tex", L)
+
+
 def main():
     table_fmnist_explore(); table_fmnist_confirm(); table_deep(); table_cifar_mlp(); table_cifar_cnn(); table_mnet(); table_hyp()
-    table_ds_v5(); table_ds_v6(); table_tuned_settings(); table_timing(); table_wide()
+    table_ds_v5(); table_ds_v6(); table_tuned_settings(); table_timing(); table_wide(); table_sbnoise()
     print("wrote", sorted(p.name for p in OUT.glob("tab_set_*.tex")) + sorted(p.name for p in OUT.glob("tab_ds_*.tex")))
 
 

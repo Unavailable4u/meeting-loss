@@ -341,5 +341,5 @@ Every time the work moves away from what the plan, hypotheses, or paper say, rec
 - Trigger: new experiments not in `docs/PLAN.md`; no change to hypotheses, thresholds, baselines, tuning or method.
 - What changed: before: the selection rule and noisy rows were untested explanations of the CIFAR-10 failure. After: two four-seed checks with rules written before the runs (D-044).
 - Decision recorded: D-044
-- Docs updated: [x] PLAN (after the runs)  [ ] HYPOTHESES  [ ] METHOD  [ ] FINDINGS (after the runs)  [ ] LITERATURE  [ ] RISKS  [ ] CLAIMS (after the runs)  [ ] PAPER_DRAFT (after the runs)  [x] DECISIONS (D-044)  [ ] CLAUDE.md
+- Docs updated: [x] PLAN  [ ] HYPOTHESES  [ ] METHOD  [x] FINDINGS (F-045)  [x] LITERATURE  [ ] RISKS  [x] CLAIMS (C-44)  [x] PAPER_DRAFT  [x] DECISIONS (D-044)  [x] EXPERIMENT_LOG (E-052)  [x] CLAUDE.md (test count)
 - Experiments invalidated or needing rerun: none.

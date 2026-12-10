@@ -167,6 +167,50 @@ Group & final val. & fit & GFLOPs & reached & change (\%) & GFLOPs & reached & c
 
 \paragraph{What this does and does not show.} The strong form of the conjecture, that the pass works whenever the network fits most training rows, is not supported by this check. It is not refuted: the fit was measured only at the end of the run, when A has overfitted, and early in training, when rows are chosen, the network fits few rows; four seeds and untuned arms cannot detect a moderate effect; and no network reaching $85\%$ validation accuracy was tried. The comparison of S30 and R30 again points at the choice of rows by loss, which the earlier work on clean CIFAR-10 does not predict (\cref{sec:related-selection}); whether the highest-loss CIFAR-10 rows are the noisy or hard ones, and whether Selective-Backprop's percentile rule would do better on this network, were not tested.
 
+\section{Rule and label-noise checks (exploratory)}\label{sec:sbnoise}
+The literature search of \cref{ch:background} named two differences from published clean-CIFAR-10 results that could matter: the selection rule (Selective-Backprop selects by loss percentile with a probability, not the top-$k$ rows) and noisy rows (the usual explanation of why loss-based selection fails). Decision D-044 fixed the rules before four-seed runs of each (\tierE{}).
+
+\paragraph{Selective-Backprop's rule on the CIFAR-10 CNN.} The 8-channel CNN of \cref{sec:cifar-cnn}, the same targets ($0.63$, $0.635$), arm A's tuned hyper-parameters, and the Selective-Backprop of \cref{sec:arms} with $\beta=2$ (about $33\%$ of the rows kept) and $\beta=1$ ($50\%$); nothing was tuned for the CNN, and every selection forward pass is charged.
+
+\begin{table}[t]
+\centering\small
+\caption{Selective-Backprop on the CIFAR-10 CNN, means over four paired seeds (\tierE{}). Keep: share of rows kept. GFLOPs to the targets charge a miss the whole run and every selection pass; the change is against A; $^\dagger$ some seeds missed the target.}
+\label{tab:sbcnn}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l rr rrr rrr@{}}
+\toprule
+ & & & \multicolumn{3}{c}{target $0.63$} & \multicolumn{3}{c}{target $0.635$}\\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}
+Group & final val.\ (\%) & keep (\%) & GFLOPs & reached & change (\%) & GFLOPs & reached & change (\%)\\
+\midrule
+\input{tables/tab_sb_cnn}\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+The percentile rule \emph{learns} where the top-$k$ pass did not ($60.5\%$ and $61.4\%$ final accuracy against $62.9\%$ for A, whereas S30 reached no target), but it saves nothing: no seed reached either target with $\beta=2$ and two of four with $\beta=1$, so it needed $2.3$ to $4.4$ times the FLOPs of A. By the rule of D-044, $\beta=2$ \emph{fails to reach} and $\beta=1$ is \emph{unclear}. Part of the failure of the top-$k$ pass is therefore the rule; the absence of a saving agrees with the finding that loss-based selection is no better than random on clean CIFAR-10 \citep{balles2023negative,hong2024divbs}. This does not show what a tuned Selective-Backprop would do on this network.
+
+\paragraph{Label noise on MNIST.} The selective pass of prereg-v3 (S30), its random-rows control (R30) and A, on the MNIST MLP, with $0$ or $20\%$ of the training labels replaced by a random other class (validation labels clean).
+
+\begin{table}[t]
+\centering\small
+\caption{Label noise on MNIST, means over four paired seeds (\tierE{}); all runs reached $0.95$. Change: GFLOPs to $0.95$ against A at the same noise.}
+\label{tab:noise}
+\begin{tabular}{@{}l l rrr@{}}
+\toprule
+Noise & Group & final val.\ (\%) & GFLOPs to $0.95$ & change (\%)\\
+\midrule
+\input{tables/tab_noise}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{keyfinding}
+Label noise of $20\%$ turns the selective pass's saving into a cost, and does not reproduce the CIFAR-10 collapse. To $0.95$ S30 needed $30.6\%$ fewer FLOPs than A without noise and $81.0\%$ more with noise (random rows: $+46.5\%$), but its final accuracy was only $0.4$ points below random rows ($96.5\%$ against $96.9\%$; $97.6\%$ for A), far from the $16$ to $21$ points of CIFAR-10. By the rule of D-044 noise \emph{does not} reproduce the failure. Claim C-44.
+\end{keyfinding}
+
+Noisy rows are thus a possible mechanism for the loss of the saving, but the experiment says nothing about whether the highest-loss CIFAR-10 rows are noisy.
+
 \section{The meeting network (Study 1b)}\label{sec:mnet}
 Study~1 added a loss. Study~1b builds a network in which a forward chain from the input and a backward chain from the desired output meet at a node: the desired output is the one-hot class label, the node is chosen by an equal-cost rule (the multiply-adds of the forward part and of the mirrored backward part are then closest), and both a forward readout and a matching readout are evaluated. Controls are a shallow network with the same forward width (S), a table of ten class prototypes in place of the backward chain (M1t), and codes of the same information as one-hot (M1h, a fixed random code) or with noise (M1n). It was exploratory: $10$ seeds, one tuning per arm, no pre-registration (decision D-030 deferred other networks).
 
