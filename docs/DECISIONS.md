@@ -466,3 +466,12 @@ Newest decisions are added at the bottom. Never delete an entry: mark it `supers
 - Alternatives considered: tuning SB for the CNN (rejected: 25 trials of 5-minute runs for one four-seed check; the untuned result is a lower bound on what SB can do and the report says so); a pre-registered test (rejected: no confirmatory claim is being made).
 - Consequences: new `scripts/run_sbnoise.py`, `scripts/analyze_sbnoise.py`, raw logs `results/raw/sb_cnn/` and `results/raw/noise_mnist/`; no change to `src/` (the CNN is given to `run_sb` through a model-factory patch in the script; the run is checked at 400 steps against the log format).
 - Evidence: E-052, F-045 (part 1: SB2 fails to reach, SB1 unclear; part 2: noise does not reproduce the failure by the rule, though it removes the FLOPs saving).
+
+
+## D-045: Second systematic literature search 2026-12-10 (protocol first, 10 queries)
+- Date: 2026-12-10
+- Status: **accepted** (the researcher asked to do the five remaining items one by one; the owed search is first)
+- Context: D-043's stopping rule forbade follow-up queries; its own results and the D-044 checks raised five questions (S1 to S5, `docs/LITERATURE.md`).
+- Decision: a second logged search with the protocol written before the first query; 10 queries, 12 full texts. Result: older MNIST-like precedents added (Loshchilov & Hutter 2016, Dong et al. 2021), the "closest relative" wording in the report narrowed to "closest in counted backward passes", four bib entries added (Dong, Toneva, Paul, Al-Rfou) and cited where used; the noisy-rows explanation is shown to be supported only for injected label noise, which shapes the next experiment (stability of per-row loss across seeds plus a calibration with injected noise); the "we did not find" statements for deep supervision in FLOPs-to-target and for paired FLOPs and wall-clock measurements stand.
+- Alternatives considered: skipping S2 and S5 (rejected: the first search listed them as owed); adding further queries after reading (rejected by the stopping rule).
+- Consequences: `docs/LITERATURE.md`, `report/references.bib`, report ch02 "Relation to this report", `paper/PAPER_DRAFT.md` Sec. 2. No experiment is changed.

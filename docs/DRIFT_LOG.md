@@ -343,3 +343,12 @@ Every time the work moves away from what the plan, hypotheses, or paper say, rec
 - Decision recorded: D-044
 - Docs updated: [x] PLAN  [ ] HYPOTHESES  [ ] METHOD  [x] FINDINGS (F-045)  [x] LITERATURE  [ ] RISKS  [x] CLAIMS (C-44)  [x] PAPER_DRAFT  [x] DECISIONS (D-044)  [x] EXPERIMENT_LOG (E-052)  [x] CLAUDE.md (test count)
 - Experiments invalidated or needing rerun: none.
+
+
+## DR-042: Related-work wording narrowed after the second search (D-045)
+- Date: 2026-12-10
+- Trigger: the second logged literature search found MNIST-like precedents that the report did not cite.
+- What changed: before: the closest published relative of the MNIST-like results was named as the Kondo gate (Osband 2026). After: Loshchilov & Hutter 2016 and Dong et al. 2021 are cited as earlier loss-based selection on MNIST-like data without FLOPs or compute-matched tuned baselines; the Kondo gate stays the closest in counted backward passes.
+- Decision recorded: D-045
+- Docs updated: [ ] PLAN  [ ] HYPOTHESES  [ ] METHOD  [ ] FINDINGS  [x] LITERATURE  [ ] RISKS  [ ] CLAIMS  [x] PAPER_DRAFT  [x] DECISIONS (D-045)  [ ] EXPERIMENT_LOG  [ ] CLAUDE
+- Experiments invalidated or needing rerun: none.
