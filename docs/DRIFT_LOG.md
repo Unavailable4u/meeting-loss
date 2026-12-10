@@ -352,3 +352,12 @@ Every time the work moves away from what the plan, hypotheses, or paper say, rec
 - Decision recorded: D-045
 - Docs updated: [ ] PLAN  [ ] HYPOTHESES  [ ] METHOD  [ ] FINDINGS  [x] LITERATURE  [ ] RISKS  [ ] CLAIMS  [x] PAPER_DRAFT  [x] DECISIONS (D-045)  [ ] EXPERIMENT_LOG  [ ] CLAUDE
 - Experiments invalidated or needing rerun: none.
+
+
+## DR-043: A direct test of noisy high-loss CIFAR-10 rows added (D-046)
+- Date: 2026-12-10
+- Trigger: new experiment not in `docs/PLAN.md`; no change to hypotheses, thresholds, baselines, tuning or method.
+- What changed: before: "the highest-loss CIFAR-10 rows are noisy or too hard" was an untested explanation. After: a 10-seed per-row loss study with an injected-noise calibration, rules written before the runs (D-046).
+- Decision recorded: D-046
+- Docs updated: [ ] PLAN  [ ] HYPOTHESES  [ ] METHOD  [ ] FINDINGS  [ ] LITERATURE  [ ] RISKS  [ ] CLAIMS  [ ] PAPER_DRAFT  [x] DECISIONS (D-046)  [ ] EXPERIMENT_LOG  [ ] CLAUDE
+- Experiments invalidated or needing rerun: none.
