@@ -41,3 +41,21 @@ Estimated from the h1 timings (about 2.2 minutes per run with 3 runs in parallel
 
 ## Known risks
 1. The reading is against A tuned once (t24) with a re-tuning shift from t25; SB gets one tuning of 25 trials. 2. beta is not searched (the method's own knob; D-025); beta 1 is a second arm. 3. Selection forward passes are charged without caching (`flops`), the conservative accounting of every other setting. 4. If the t32 winners miss the target in some tuning seeds, the select output says so; read it before committing the configs.
+
+
+## Addendum 2026-12-11: post-hoc group SBT2b (tag h3, D-048, DR-045)
+After E-054 (D-047 did not say what the winner is when no tuning trial reaches the target; the beta-2 pick was arbitrary among 25 failures) the researcher asked for one extra, **post-hoc** group: the best beta-2 tuning trial by late validation accuracy (trial 9 of t32, late validation accuracy 0.613). Its configuration was generated from the committed sweep logs (`scripts/write_trial_config.py --tag t32 --arm c_sb --trial 9 --label c_sb09`) and committed with the patch, together with `configs/setting/h3_SBT2b.yaml`. Rules: those of D-047; labelled post-hoc everywhere.
+
+Commands (repository root, virtual environment active):
+```
+git am sbtuned-posthoc.mbox
+python -m pytest -q                                           # 618 passed
+python scripts/run_setting.py --tag h3 --dry-run              # expect 10 runs, 0 done
+nohup python scripts/run_setting.py --tag h3 --workers 4 --threads 1 > h3.log 2>&1 &
+```
+When `h3.log` is finished:
+```
+python scripts/run_setting.py --tag h3 --analyze-only         # prints the report, writes results/processed/setting_h3.csv
+git add -A && git commit -m "h3 results (D-048, post-hoc)" && git push
+```
+Ten runs of Selective-Backprop on the CNN (beta 2), about 15 to 25 minutes with 4 workers (the 20 runs of h2 took roughly twice that).

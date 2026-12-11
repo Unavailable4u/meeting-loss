@@ -172,3 +172,36 @@ def test_sb_model_factory_and_h2_rules():
     assert res["variants"]["SBT2"]["verdict"] == "HOLDS" and res["primary"] == "HOLDS"
     assert res["variants"]["SBT1"]["verdict"] == "FAILS TO REACH"
     assert "primary group SBT2" in st.report_h2(scores, res)
+
+
+def test_h3_post_hoc_group_and_trial_config(tmp_path):
+    """D-048: the post-hoc tag h3 reuses the h2 analysis; the trial config comes from the sweep logs and is never overwritten."""
+    import numpy as np
+    import yaml
+    import exploratory.setting as st
+    import src.sweep as sw
+    spec = st.tag_spec("h3")
+    assert spec["seeds"] == tuple(range(3200, 3210)) and spec["refs_from"] == "h1" and spec["t_main"] == "t32"
+    assert set(st.groups_of("h3")) == {"SBT2b"} and st.tuned_path("h3", "SBT2b") == "configs/tuned/t32_c_sb09_two.yaml"
+    assert set(st.groups_of("h2")) == {"SBT2", "SBT1"}                      # h2 unchanged
+    T = (0.63, 0.635)
+    def grp(f, reached=True):
+        n = 10
+        base = np.linspace(0.9, 1.1, n) * 1e12
+        return dict(seeds=list(range(n)), flops={t: list(base * f) for t in T}, steps={t: [1000] * n for t in T},
+                    reached={t: [reached] * n for t in T}, final=[0.62] * n, readouts={}, name="x")
+    scores = {"A": grp(1.0), "A2": grp(1.0), "S30": grp(1.0), "R30": grp(1.0), "SBT2b": grp(0.7)}
+    res = st.analyze_h3(scores, T, n_boot=200)
+    assert res["groups"] == ("SBT2b",) and res["primary"] == "HOLDS"
+    text = st.report_h3(scores, res)
+    assert "POST-HOC" in text and "primary group SBT2b" in text
+    # the committed t32 sweep logs give trial 9's configuration; an existing file is not overwritten
+    import subprocess, sys
+    run = lambda: subprocess.run([sys.executable, "scripts/write_trial_config.py", "--tag", "t32", "--arm", "c_sb", "--trial", "9", "--label", "c_sb09",
+                                  "--out-dir", str(tmp_path)], capture_output=True, text=True)
+    r = run()
+    assert r.returncode == 0, r.stderr
+    cfg = yaml.safe_load(open(tmp_path / "t32_c_sb09_two.yaml"))
+    assert cfg["arm"] == "sb" and cfg["dataset"] == "cifar10cnn" and abs(cfg["lr"] - 0.00430754) < 1e-9 and cfg["lr_schedule"] == "cosine"
+    assert cfg["seed"] == 0 and cfg["max_steps"] == 3000 and cfg["stage"] == "final-t32-c_sb09-two"
+    assert run().returncode != 0

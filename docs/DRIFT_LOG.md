@@ -371,3 +371,12 @@ Every time the work moves away from what the plan, hypotheses, or paper say, rec
 - Docs updated: [x] PLAN  [ ] HYPOTHESES  [ ] METHOD  [x] FINDINGS (F-047)  [ ] LITERATURE  [ ] RISKS  [x] CLAIMS (C-46)  [x] PAPER_DRAFT  [x] DECISIONS (D-047)  [x] EXPERIMENT_LOG (E-054)  [x] CLAUDE
 - After the results (2026-12-11): the tuning rule of D-014/D-017 has no stated case for a sweep in which no trial reaches the target (c_sb in t32); the sweep's winner is then an arbitrary pick among near-equal scores. Recorded in D-047 and E-054; no rule changed.
 - Experiments invalidated or needing rerun: none (E-052 part 1 used the same model through the outside patch).
+
+
+## DR-045: Post-hoc group SBT2b (trial 9 of t32) and tag h3 added (D-048)
+- Date: 2026-12-11
+- Trigger: new post-hoc experiment not in `docs/PLAN.md`, requested by the researcher after the protocol gap of DR-044 was found; no change to hypotheses, thresholds, baselines, tuning protocol or method.
+- What changed: before: the beta-2 final group was the preset rule's pick among 25 failing trials. After: one additional, clearly post-hoc group with the best trial by late validation accuracy; SBT2 and its verdict stay.
+- Decision recorded: D-048
+- Docs updated: [x] PLAN  [ ] HYPOTHESES  [ ] METHOD  [ ] FINDINGS  [ ] LITERATURE  [ ] RISKS  [ ] CLAIMS  [ ] PAPER_DRAFT  [x] DECISIONS (D-048)  [ ] EXPERIMENT_LOG  [ ] CLAUDE
+- Experiments invalidated or needing rerun: none.

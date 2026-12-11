@@ -101,7 +101,9 @@ TAGS = {"f1": dict(dataset="fmnist", seeds=tuple(range(2500, 2510)), t_main="t17
         # g2: the same seeds and the same tuned configs as g1; refs_from = the tag whose runs are the references (same seeds)
         "g2": dict(dataset="cifar10", seeds=tuple(range(2900, 2910)), t_main="t22", t_second="t23", groups="g2", reach=True, refs_from="g1"),
         # h2 (D-047): Selective-Backprop tuned on the CNN (t32: arms c_sb, c_sb1), on the seeds of h1; the references are the h1 runs
-        "h2": dict(dataset="cifar10cnn", seeds=tuple(range(3200, 3210)), t_main="t32", t_second="t25", groups="h2", reach=True, refs_from="h1")}
+        "h2": dict(dataset="cifar10cnn", seeds=tuple(range(3200, 3210)), t_main="t32", t_second="t25", groups="h2", reach=True, refs_from="h1"),
+        # h3 (D-048, post-hoc): the best beta-2 tuning trial of t32 (configs/tuned/t32_c_sb09_two.yaml) on the same seeds and references
+        "h3": dict(dataset="cifar10cnn", seeds=tuple(range(3200, 3210)), t_main="t32", t_second="t25", groups="h3", reach=True, refs_from="h1")}
 # group -> (kind, sweep arm of the tuning tag, role)
 GROUPS = {
     "A": ("tuned", "f_base", "reference"), "A2": ("tuned2", "f_base", "reference"), "S": ("tuned", "f_shallow", "reference"),
@@ -137,6 +139,7 @@ GROUPS_H1 = {
     "R30": ("derived", "c_base", "control", _SEL(0.3, 0, "random")),
 }
 GROUPS_H2 = {"SBT2": ("tuned", "c_sb", "test", {}), "SBT1": ("tuned", "c_sb1", "test", {})}
+GROUPS_H3 = {"SBT2b": ("tuned", "c_sb09", "test", {})}     # post-hoc (D-048): trial 9 of the c_sb sweep
 H2_REFS = ("A", "A2", "S30", "R30")          # read from the h1 runs (same seeds)
 G2_REFS = ("A", "A2", "S30", "S50")          # read from the g1 runs (same seeds)
 F2_REFS = ("A", "A2", "S20", "SBT")          # read from the f1 runs (same seeds)
@@ -153,6 +156,8 @@ def groups_of(tag):
         return GROUPS_H1
     if tag_spec(tag).get("groups") == "h2":
         return GROUPS_H2
+    if tag_spec(tag).get("groups") == "h3":
+        return GROUPS_H3
     if tag_spec(tag).get("t_extra"):
         return GROUPS_F2
     return {n: (k, a, r, SELECTIVE if k == "derived" else {}) for n, (k, a, r) in GROUPS.items()}
@@ -406,7 +411,7 @@ def report_g2(scores, res, tag="g2"):
 
 
 # ------------------------------------------------------------------ setting study 4b (h2, D-047)
-def analyze_h2(scores, targets, n_boot=10000):
+def analyze_h2(scores, targets, n_boot=10000, groups=None):
     """scores holds the h2 groups SBT2, SBT1 and the h1 references A, A2, S30, R30 (same seeds). Returns res with `variants` (as analyze_f2, so that the CSV
     writer of f2 serves) and `primary` (the verdict of SBT2). Margin rule of D-019 with the reach condition, FAILS TO REACH and VOID as in g2."""
     n_a = len(scores["A"]["seeds"])
@@ -414,7 +419,8 @@ def analyze_h2(scores, targets, n_boot=10000):
     a2 = mn.change(scores["A"], scores["A2"], n_boot=n_boot, targets=targets)
     shift = {t: shift_value([a2[t][0]], SHIFT_RULE) for t in targets}
     res["shift"], res["a2_vs_a"] = shift, a2
-    for name in tuple(GROUPS_H2):
+    groups = tuple(groups or GROUPS_H2)
+    for name in groups:
         g = scores[name]
         n = len(g["seeds"])
         ch = mn.change(scores["A"], g, n_boot=n_boot, targets=targets)
@@ -422,7 +428,8 @@ def analyze_h2(scores, targets, n_boot=10000):
         v = ("VOID (A fails to reach)" if res["void"] else "FAILS TO REACH" if reached[targets[0]] < 0.5 * n
              else decide_margin(name, ch, shift, targets=targets, reached=reached, n=n))
         res["variants"][name] = dict(change=ch, reached=reached, acc_vs_a=acc_diff(scores["A"]["final"], g["final"], n_boot), verdict=v)
-    res["primary"] = res["variants"]["SBT2"]["verdict"]
+    res["primary"] = res["variants"][groups[0]]["verdict"]
+    res["groups"] = groups
     return res
 
 
@@ -432,7 +439,7 @@ def report_h2(scores, res, tag="h2"):
     lines = [f"Setting study 4b, tag {tag} (dataset cifar10cnn; targets {targets[0]} / {targets[1]}; seeds paired with h1; FLOPs to target, misses charged the full run)",
              f"{'group':8s} {'reach lo/hi':>11s} {'final acc':>9s} {'vs A (pts)':>22s}  {'FLOPs vs A lo':>16s} {'hi':>16s}  verdict"]
     lines.append("Re-tuning shift of A (A2 against A, max_gain): " + ", ".join(f"{t}: {res['shift'][t]:.1f}%" for t in targets))
-    for n in ("SBT2", "SBT1"):
+    for n in res.get("groups", ("SBT2", "SBT1")):
         q, g = res["variants"][n], scores[n]
         a = q["acc_vs_a"]
         lines.append(f"{n:8s} {q['reached'][targets[0]]}/{len(g['seeds'])} {q['reached'][targets[1]]}/{len(g['seeds'])}   {np.mean(g['final']):9.4f} "
@@ -442,5 +449,17 @@ def report_h2(scores, res, tag="h2"):
         lines.append(f"{n:8s} {int(sum(g['reached'][targets[0]]))}/{len(g['seeds'])} {int(sum(g['reached'][targets[1]]))}/{len(g['seeds'])}   {np.mean(g['final']):9.4f}   (h1 reference)")
     if res.get("void"):
         lines.append("VOID: A reaches the low target in fewer than 5 of 10 seeds, the comparison is not interpretable")
-    lines += ["", f"primary group SBT2: {res['primary']}"]
+    first = res.get("groups", ("SBT2",))[0]
+    lines += ["", f"primary group {first}: {res['primary']}"]
+    if tag == "h3":
+        lines.append("POST-HOC (D-048): the configuration was chosen after the h2 results; read with SBT2 and SBT1 of h2, never as a claim on its own")
     return "\n".join(lines)
+
+
+def analyze_h3(scores, targets, n_boot=10000):
+    """The post-hoc group of D-048 (SBT2b) with the h2 rules."""
+    return analyze_h2(scores, targets, n_boot=n_boot, groups=tuple(GROUPS_H3))
+
+
+def report_h3(scores, res, tag="h3"):
+    return report_h2(scores, res, tag)
