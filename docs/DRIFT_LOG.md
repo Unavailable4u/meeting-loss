@@ -380,3 +380,10 @@ Every time the work moves away from what the plan, hypotheses, or paper say, rec
 - Decision recorded: D-048
 - Docs updated: [x] PLAN  [ ] HYPOTHESES  [ ] METHOD  [ ] FINDINGS  [ ] LITERATURE  [ ] RISKS  [ ] CLAIMS  [ ] PAPER_DRAFT  [x] DECISIONS (D-048)  [ ] EXPERIMENT_LOG  [ ] CLAUDE
 - Experiments invalidated or needing rerun: none.
+## DR-046: prereg-v7 drafted (D-049); nothing locked, no hypothesis or code changed
+- Date: 2026-12-11
+- Trigger: a new pre-registration plan was drafted at the researcher's request; the drift protocol is recorded now because the plan proposes hypotheses (H18 to H22), a new tuning rule for the all-trials-fail case and `src/` changes, all of which wait for approval.
+- What changed: docs only (`docs/notes/prereg-v7.md`, D-049 proposed). Before and after: the open item "ResNet-class network" had a sketch (`setting-cifar-wide.md` item 5); it now has a full draft plan.
+- Decision recorded: D-049 (proposed)
+- Docs updated: [x] PLAN  [ ] HYPOTHESES (after approval)  [ ] METHOD  [ ] FINDINGS  [ ] LITERATURE  [ ] RISKS  [ ] CLAIMS  [ ] PAPER_DRAFT  [x] DECISIONS (D-049)  [ ] EXPERIMENT_LOG  [ ] CLAUDE
+- Experiments invalidated or needing rerun: none.

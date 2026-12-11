@@ -25,3 +25,4 @@ python scripts/run_wide.py --groups S30w100 --part 0 --of 2 & python scripts/run
 python scripts/analyze_wide.py --out results/processed/wide_j1.csv
 ```
 The runner is resumable (existing files are skipped) and writes one file per run under `results/raw/wide_j1/`.
+**Update 2026-12-11:** item 5 (the ResNet-style network) now has a full draft plan: `docs/notes/prereg-v7.md` (D-049, proposed).
