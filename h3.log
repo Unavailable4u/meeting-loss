@@ -1,0 +1,24 @@
+tag h3: 1 groups, 10 runs; 0 already done, 10 to run (out dir results/raw/setting/h3)
+[1/10] done    SBT2b_s3203  (elapsed     983s)
+[2/10] done    SBT2b_s3200  (elapsed     984s)
+[3/10] done    SBT2b_s3202  (elapsed     987s)
+[4/10] done    SBT2b_s3201  (elapsed     993s)
+[5/10] done    SBT2b_s3204  (elapsed    2017s)
+[6/10] done    SBT2b_s3205  (elapsed    2022s)
+[7/10] done    SBT2b_s3206  (elapsed    2027s)
+[8/10] done    SBT2b_s3207  (elapsed    2030s)
+[9/10] done    SBT2b_s3208  (elapsed    2915s)
+[10/10] done    SBT2b_s3209  (elapsed    2920s)
+
+Setting study 4b, tag h3 (dataset cifar10cnn; targets 0.63 / 0.635; seeds paired with h1; FLOPs to target, misses charged the full run)
+group    reach lo/hi final acc             vs A (pts)     FLOPs vs A lo               hi  verdict
+Re-tuning shift of A (A2 against A, max_gain): 0.63: 16.8%, 0.635: 20.1%
+SBT2b    1/10 0/10      0.6112  -2.16 [-3.01,-1.28]  +319.1% [+264,+386] +279.5% [+205,+362]  FAILS TO REACH
+A        10/10 9/10      0.6328   (h1 reference)
+A2       10/10 10/10      0.6560   (h1 reference)
+S30      0/10 0/10      0.3934   (h1 reference)
+R30      0/10 0/10      0.6017   (h1 reference)
+
+primary group SBT2b: FAILS TO REACH
+POST-HOC (D-048): the configuration was chosen after the h2 results; read with SBT2 and SBT1 of h2, never as a claim on its own
+wrote results/processed/setting_h3.csv
