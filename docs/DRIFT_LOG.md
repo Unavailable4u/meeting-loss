@@ -368,5 +368,6 @@ Every time the work moves away from what the plan, hypotheses, or paper say, rec
 - Trigger: change in `src/` (the model that `run_sb` builds) and a new setting tag; no change to hypotheses, thresholds, baselines or method.
 - What changed: before: `run_sb` always built the MLP `MeetNet`; D-044 ran SB on the CNN by replacing the factory from outside. After: `run_sb` builds `ConvNet(arm="base", channels=conv_channels)` when the config says `dataset: cifar10cnn`, and the MLP otherwise; every MLP run is bit-identical (`scripts/verify_regression.py`, a test).
 - Decision recorded: D-047
-- Docs updated: [x] PLAN  [ ] HYPOTHESES  [ ] METHOD  [ ] FINDINGS  [ ] LITERATURE  [ ] RISKS  [ ] CLAIMS  [ ] PAPER_DRAFT  [x] DECISIONS (D-047)  [ ] EXPERIMENT_LOG  [x] CLAUDE
+- Docs updated: [x] PLAN  [ ] HYPOTHESES  [ ] METHOD  [x] FINDINGS (F-047)  [ ] LITERATURE  [ ] RISKS  [x] CLAIMS (C-46)  [x] PAPER_DRAFT  [x] DECISIONS (D-047)  [x] EXPERIMENT_LOG (E-054)  [x] CLAUDE
+- After the results (2026-12-11): the tuning rule of D-014/D-017 has no stated case for a sweep in which no trial reaches the target (c_sb in t32); the sweep's winner is then an arbitrary pick among near-equal scores. Recorded in D-047 and E-054; no rule changed.
 - Experiments invalidated or needing rerun: none (E-052 part 1 used the same model through the outside patch).

@@ -188,7 +188,7 @@ Group & final val.\ (\%) & keep (\%) & GFLOPs & reached & change (\%) & GFLOPs &
 \end{tabular}}
 \end{table}
 
-The percentile rule \emph{learns} where the top-$k$ pass did not ($60.5\%$ and $61.4\%$ final accuracy against $62.9\%$ for A, whereas S30 reached no target), but it saves nothing: no seed reached either target with $\beta=2$ and two of four with $\beta=1$, so it needed $2.3$ to $4.4$ times the FLOPs of A. By the rule of D-044, $\beta=2$ \emph{fails to reach} and $\beta=1$ is \emph{unclear}. Part of the failure of the top-$k$ pass is therefore the rule; the absence of a saving agrees with the finding that loss-based selection is no better than random on clean CIFAR-10 \citep{balles2023negative,hong2024divbs}. This does not show what a tuned Selective-Backprop would do on this network.
+The percentile rule \emph{learns} where the top-$k$ pass did not ($60.5\%$ and $61.4\%$ final accuracy against $62.9\%$ for A, whereas S30 reached no target), but it saves nothing: no seed reached either target with $\beta=2$ and two of four with $\beta=1$, so it needed $2.3$ to $4.4$ times the FLOPs of A. By the rule of D-044, $\beta=2$ \emph{fails to reach} and $\beta=1$ is \emph{unclear}. Part of the failure of the top-$k$ pass is therefore the rule; the absence of a saving agrees with the finding that loss-based selection is no better than random on clean CIFAR-10 \citep{balles2023negative,hong2024divbs}. This does not show what a tuned Selective-Backprop would do on this network (\cref{sec:sbtuned} tunes it).
 
 \paragraph{Label noise on MNIST.} The selective pass of prereg-v3 (S30), its random-rows control (R30) and A, on the MNIST MLP, with $0$ or $20\%$ of the training labels replaced by a random other class (validation labels clean).
 
@@ -238,6 +238,35 @@ The highest-loss $30\%$ of the clean CIFAR-10 rows are mostly moderate-loss rows
 \end{keyfinding}
 
 A selective pass on noisy CIFAR-10 would spend about a quarter of its slots on flipped rows ($0.265$ of $T$), which agrees with the MNIST result of \cref{sec:sbnoise}.
+
+\section{Tuned Selective-Backprop on the CNN}\label{sec:sbtuned}
+\Cref{sec:sbnoise} ran Selective-Backprop with the baseline's hyper-parameters, so it could not say what the published method does on this network. Decision D-047 fixed a tuned comparison before any run (\tierE{}). Selective-Backprop was tuned like every other arm: the search space of the baseline, $25$ trials, two selection seeds, $3\,000$ steps, the score the FLOPs to the high target ($0.635$) with every selection forward pass charged. Two arms were tuned, $\beta=2$ (the setting of every other study, about a third of the rows kept) and $\beta=1$ (half of the rows). The winners were run on the ten seeds of \cref{sec:cifar-cnn}, paired with the runs of the baseline, and read by the margin rule of D-019 with the reach condition (eight of ten seeds must reach both targets).
+
+\paragraph{Tuning.} With $\beta=2$ none of the $25$ trials reached $0.635$ in either seed; the best late validation accuracy was $0.613$. With $\beta=1$, four of $25$ trials reached it, and the winner (trial $0$) used $1\,914$\,GFLOPs and reached it in both seeds (the winner of the baseline's tuning: $1\,748$\,GFLOPs, one of two seeds).
+
+\begin{table}[t]
+\centering\small
+\caption[Tuned Selective-Backprop on the CIFAR-10 CNN]{Selective-Backprop tuned on the CIFAR-10 CNN, ten paired seeds (\tierE{}). Reached: seeds that reach the target $0.63$ and $0.635$. GFLOPs to the target charge a miss the whole run and every selection pass; change against A in \%, with the $95\%$ interval.}
+\label{tab:sbtuned}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l rr r rl rl@{}}
+\toprule
+ & \multicolumn{2}{c}{reached} & final & \multicolumn{2}{c}{target $0.63$} & \multicolumn{2}{c}{target $0.635$}\\
+\cmidrule(lr){2-3}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Group & $0.63$ & $0.635$ & val.\ (\%) & GFLOPs & change (\%) & GFLOPs & change (\%)\\
+\midrule
+\input{tables/tab_sbtuned}\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{keyfinding}
+Tuned Selective-Backprop does not save FLOPs on the CIFAR-10 CNN. With half of the rows kept it reached both targets in $8$ of $10$ seeds and needed $81\%$ ($[42,128]$) and $78\%$ ($[50,114]$) more FLOPs than the baseline, with the same final accuracy ($+0.6$ points, $[-0.3,+1.5]$): the verdict of the rule is \emph{does not hold}. With a third of the rows kept, no tuning trial reached the target in $3\,000$ steps and the configuration chosen by the rule reached it in none of the ten seeds (\emph{fails to reach}). Claim C-46.
+\end{keyfinding}
+
+Tuning lowered the cost of the $\beta=1$ rule (untuned, on other seeds, $+91\%$ and $+151\%$; \cref{sec:sbnoise}) without turning it into a saving, so the lack of a saving is not only a matter of untuned hyper-parameters.
+
+\paragraph{A limit of the $\beta=2$ result.} The decision did not say what the winner is when no trial reaches the target. The selection then ranks the failures by the FLOPs of the whole run, and these differ by $0.1\%$ between the $25$ trials, so the rule picked trial $15$ (learning rate $1.4\cdot10^{-4}$, late validation accuracy $0.535$) from near-equal scores, while the best trial by late accuracy (trial $9$, $0.613$) was not run. The $\beta=2$ group is therefore the output of the rule, not the best configuration of $\beta=2$ (a gap found after the results, noted in D-047). The horizon of $3\,000$ steps, which is tight even for the baseline, also works against a rule that backpropagates a third of each batch.
 
 \section{The meeting network (Study 1b)}\label{sec:mnet}
 Study~1 added a loss. Study~1b builds a network in which a forward chain from the input and a backward chain from the desired output meet at a node: the desired output is the one-hot class label, the node is chosen by an equal-cost rule (the multiply-adds of the forward part and of the mirrored backward part are then closest), and both a forward readout and a matching readout are evaluated. Controls are a shallow network with the same forward width (S), a table of ten class prototypes in place of the backward chain (M1t), and codes of the same information as one-hot (M1h, a fixed random code) or with noise (M1n). It was exploratory: $10$ seeds, one tuning per arm, no pre-registration (decision D-030 deferred other networks).

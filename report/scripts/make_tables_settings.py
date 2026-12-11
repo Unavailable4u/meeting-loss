@@ -307,9 +307,22 @@ def table_rowloss():
     write("tab_rowloss.tex", L)
 
 
+def table_sbtuned():
+    """Selective-Backprop tuned on the CNN (E-054): results/processed/setting_h1.csv (A) and setting_h2.csv (SBT1, SBT2)."""
+    h1, h2 = read("setting_h1"), read("setting_h2")
+    a = h1[h1.group == "A"].iloc[0]
+    L = [f"A (tuned baseline) & {int(a['n_reached_0.63'])}/10 & {int(a['n_reached_0.635'])}/10 & {100 * a.mean_final_acc:.1f} & "
+         f"{a['mean_flops_0.63'] / 1e9:.0f} & -- & {a['mean_flops_0.635'] / 1e9:.0f} & -- \\\\"]
+    for g, lab in (("SBT1", "SB, keep half ($\\beta=1$)"), ("SBT2", "SB, keep a third ($\\beta=2$)")):
+        r = h2[h2.group == g].iloc[0]
+        cell = lambda t: (f"{r[f'mean_flops_{t}'] / 1e9:.0f} & ${r[f'flops_change_vs_A_{t}']:+.0f}$ [${r[f'lo_vs_A_{t}']:+.0f}$, ${r[f'hi_vs_A_{t}']:+.0f}$]")
+        L.append(f"{lab} & {int(r['n_reached_0.63'])}/10 & {int(r['n_reached_0.635'])}/10 & {100 * r.mean_final_acc:.1f} & {cell('0.63')} & {cell('0.635')} \\\\")
+    write("tab_sbtuned.tex", L)
+
+
 def main():
     table_fmnist_explore(); table_fmnist_confirm(); table_deep(); table_cifar_mlp(); table_cifar_cnn(); table_mnet(); table_hyp()
-    table_ds_v5(); table_ds_v6(); table_tuned_settings(); table_timing(); table_wide(); table_sbnoise(); table_rowloss()
+    table_ds_v5(); table_ds_v6(); table_tuned_settings(); table_timing(); table_wide(); table_sbnoise(); table_rowloss(); table_sbtuned()
     print("wrote", sorted(p.name for p in OUT.glob("tab_set_*.tex")) + sorted(p.name for p in OUT.glob("tab_ds_*.tex")))
 
 
