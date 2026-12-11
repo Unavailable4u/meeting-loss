@@ -308,13 +308,14 @@ def table_rowloss():
 
 
 def table_sbtuned():
-    """Selective-Backprop tuned on the CNN (E-054): results/processed/setting_h1.csv (A) and setting_h2.csv (SBT1, SBT2)."""
-    h1, h2 = read("setting_h1"), read("setting_h2")
+    """Selective-Backprop tuned on the CNN (E-054, E-055): results/processed/setting_h1.csv (A), setting_h2.csv (SBT1, SBT2), setting_h3.csv (SBT2b, post hoc)."""
+    h1, h2, h3 = read("setting_h1"), read("setting_h2"), read("setting_h3")
     a = h1[h1.group == "A"].iloc[0]
     L = [f"A (tuned baseline) & {int(a['n_reached_0.63'])}/10 & {int(a['n_reached_0.635'])}/10 & {100 * a.mean_final_acc:.1f} & "
          f"{a['mean_flops_0.63'] / 1e9:.0f} & -- & {a['mean_flops_0.635'] / 1e9:.0f} & -- \\\\"]
-    for g, lab in (("SBT1", "SB, keep half ($\\beta=1$)"), ("SBT2", "SB, keep a third ($\\beta=2$)")):
-        r = h2[h2.group == g].iloc[0]
+    for g, lab in (("SBT1", "SB, keep half ($\\beta=1$)"), ("SBT2", "SB, keep a third ($\\beta=2$)"),
+                   ("SBT2b", "SB, a third, best trial (post hoc)")):
+        r = (h3 if g == "SBT2b" else h2)[(h3 if g == "SBT2b" else h2).group == g].iloc[0]
         cell = lambda t: (f"{r[f'mean_flops_{t}'] / 1e9:.0f} & ${r[f'flops_change_vs_A_{t}']:+.0f}$ [${r[f'lo_vs_A_{t}']:+.0f}$, ${r[f'hi_vs_A_{t}']:+.0f}$]")
         L.append(f"{lab} & {int(r['n_reached_0.63'])}/10 & {int(r['n_reached_0.635'])}/10 & {100 * r.mean_final_acc:.1f} & {cell('0.63')} & {cell('0.635')} \\\\")
     write("tab_sbtuned.tex", L)

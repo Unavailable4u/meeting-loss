@@ -378,7 +378,7 @@ Every time the work moves away from what the plan, hypotheses, or paper say, rec
 - Trigger: new post-hoc experiment not in `docs/PLAN.md`, requested by the researcher after the protocol gap of DR-044 was found; no change to hypotheses, thresholds, baselines, tuning protocol or method.
 - What changed: before: the beta-2 final group was the preset rule's pick among 25 failing trials. After: one additional, clearly post-hoc group with the best trial by late validation accuracy; SBT2 and its verdict stay.
 - Decision recorded: D-048
-- Docs updated: [x] PLAN  [ ] HYPOTHESES  [ ] METHOD  [ ] FINDINGS  [ ] LITERATURE  [ ] RISKS  [ ] CLAIMS  [ ] PAPER_DRAFT  [x] DECISIONS (D-048)  [ ] EXPERIMENT_LOG  [ ] CLAUDE
+- Docs updated: [x] PLAN  [ ] HYPOTHESES  [ ] METHOD  [x] FINDINGS (F-048)  [ ] LITERATURE  [ ] RISKS  [x] CLAIMS (C-47)  [x] PAPER_DRAFT  [x] DECISIONS (D-048)  [x] EXPERIMENT_LOG (E-055)  [ ] CLAUDE
 - Experiments invalidated or needing rerun: none.
 ## DR-046: prereg-v7 drafted (D-049); nothing locked, no hypothesis or code changed
 - Date: 2026-12-11
