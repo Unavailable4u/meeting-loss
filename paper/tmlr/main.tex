@@ -254,10 +254,10 @@ The intervals are 10--25 points wide, so a time saving of 10--20\% for Top-20 is
 
 \paragraph{Planned design.}
 Two ResNet-20-style networks (about 0.27M parameters), one with GroupNorm, where a backward pass on a subset is exact, and one with BatchNorm, where it is an approximation with batch statistics held constant.
-Random crop and flip; AdamW; three independent baseline tunings; top-30\%, random-30\% and SB ($\beta=1,2$) arms; 20 paired seeds; 15\% margin.
+Random crop and flip; AdamW; three independent baseline tunings; top-30\% with the baseline's hyper-parameters and with its own tuning, random-30\% and SB ($\beta=1,2$) arms; 20 paired seeds; 15\% margin.
 For BatchNorm, an extra arm applies the approximate backward pass to all examples to isolate the cost of the approximation.
 The horizon and targets come from a baseline-only pilot.
-Test accuracy is reported.
+Test accuracy is measured once per final run, at the last step, and is descriptive.
 
 \begin{table}[t]
 \centering\small
@@ -269,6 +269,7 @@ Method & FLOPs change & test acc. & FLOPs change & test acc.\\
 \midrule
 Full backward pass & \tbr & \tbr & \tbr & \tbr\\
 Highest-loss 30\% & \tbr & \tbr & \tbr & \tbr\\
+Highest-loss 30\% (tuned) & \tbr & \tbr & \tbr & \tbr\\
 Random 30\% & \tbr & \tbr & \tbr & \tbr\\
 SB, $\beta=1$ & \tbr & \tbr & \tbr & \tbr\\
 SB, $\beta=2$ & \tbr & \tbr & \tbr & \tbr\\

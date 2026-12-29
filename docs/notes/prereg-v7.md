@@ -1,6 +1,6 @@
 # prereg-v7 (DRAFT): do the CIFAR-10 findings hold on a ResNet-class network?
 
-Status: **draft 2026-12-11, nothing locked, no code written** | Type: confirmatory once locked (D-015) | Decision: D-049 (proposed) | Drift: DR-046 | Follows: C-39, C-43 to C-46, F-044 to F-047 | Needs the researcher's approval of everything marked **[DECIDE]** (collected in the last section) before `docs/HYPOTHESES.md` is touched or any code is written.
+Status: **design approved 2026-12-29 (section 12), not yet locked, no code written** | Type: confirmatory once locked (D-015) | Decision: D-049 (proposed) | Drift: DR-046 | Follows: C-39, C-43 to C-46, F-044 to F-047 | Needs the researcher's approval of everything marked **[DECIDE]** (collected in the last section) before `docs/HYPOTHESES.md` is touched or any code is written.
 
 ## 1. The question
 Every CIFAR-10 result so far comes from networks that reach 54% (MLP) to 66% (CNN) accuracy. On them the selective backward pass (top-k loss rows, S30) fails, random rows beat it (C-39), Selective-Backprop does not save FLOPs even when tuned (C-46: +78% to +81% at half the rows kept), the highest-loss rows are not noise-like (C-45) and deep supervision wins (C-36, C-37). A reader can say: "these are weak networks". This plan runs the same arms on residual networks that reach 85% or more, so that the CIFAR-10 chapter is not limited to weak networks.
@@ -68,3 +68,41 @@ One architecture family (ResNet-20-like, 0.27 M parameters, 15 to 30 epochs); ac
 6. The all-trials-fail rule (highest late validation accuracy).
 7. Augmentation (**crop + flip**) and **GroupNorm with 8 groups**.
 8. Whether S30 and R30 should use the hyperparameters of **A1**, or of the A tuning with the lowest tuning score (the second is better for S30 and arguably fairer to it).
+
+## 12. Approved changes (2026-12-29, D-049)
+
+This section supersedes sections 4, 5, 9, 10 and 11 where they differ. The text above is kept as the draft.
+
+The researcher approved five settings: (1) no deep-supervision arms; (2) both ResNet-20 networks with S30, R30, Selective-Backprop at beta 2 and 1, Ac on R-BN, 20 seeds, 15% margin; (3) a separately tuned top-30% arm; (4) test accuracy of the final runs, by a rule written in advance; (5) the model-size ladder later, as an exploratory study with its own plan.
+
+### 12.1 Groups and runs
+| group | arm | hyperparameters | seeds |
+|---|---|---|---|
+| A1, A2, A3 | baseline | three independent tunings | 3900 to 3919 |
+| S30 | top 30% by loss, no warm-up | those of A1 | same |
+| S30T | top 30% by loss, no warm-up | own tuning (one) | same |
+| R30 | random 30% | those of A1 | same |
+| SBT2, SBT1 | Selective-Backprop beta 2, beta 1 | own tunings (one each) | same |
+| Ac (R-BN only) | approximate BatchNorm backward on all rows | those of A1 | same |
+
+Final runs: 8 x 20 (R-GN) + 9 x 20 (R-BN) = **340**. Tunings per network: A x3, S30T, SB2, SB1 = 6 of 25 trials x 2 seeds, **600 tuning runs** in all. Total **940 runs**, about 31 to 47 GPU-hours at the draft's 2 to 3 minutes per run (the pilot replaces this estimate). S30T is tuned over arm A's search space (kept 0.3 and no warm-up fixed), with the same score and the same all-trials-fail rule. Tags t33 to t46 stay reserved; the plan file fixes the mapping at the lock.
+
+### 12.2 Hypotheses
+H18, H19, H20 and H22 as in section 5. H21 is withdrawn before the lock (its number is not reused). H23a / H23b (new): S30T against the pooled A, by the rule of H20. The error budget stays split over six comparisons (H18a/b, H20a/b, H23a/b): 99.2% intervals.
+
+### 12.3 Test accuracy (descriptive; decides no hypothesis)
+- The official 10,000 CIFAR-10 test images, normalised with the training statistics, no augmentation.
+- Final runs only. The pilot and the tunings never load the test set.
+- Evaluated once per run, with the weights after the last step of the horizon; no checkpoint is chosen. R-BN uses its running statistics.
+- Read only after all final runs of both networks are done and the FLOPs verdicts are computed.
+- Reported per group as the mean over seeds, with paired differences from A1 and from the pooled A (95% bootstrap intervals).
+- No run is repeated and no configuration changed because of a test result.
+
+### 12.4 Adopted from the draft defaults (check before the tag)
+ResNet-20 (16-32-64, 3 blocks per stage), AdamW, batch 128, crop and flip, GroupNorm with 8 groups, kept 0.3, reach 80%, H19 margin 10%, Ac tolerance 0.5 points, A1's hyperparameters for S30 and R30, the all-trials-fail rule of section 3.
+
+### 12.5 Open before the lock
+H18 and H23 have a reach condition but no accuracy condition (H11 had one: final accuracy not more than 0.3 points below A). **[DECIDE]** whether to add it.
+
+### 12.6 Before the tag
+Build (tests first), pilot, then the lock commit with `configs/prereg_v7_plan.yaml`, `src/prereg7.py` and its tests (section 8). **No tag and no tuning run before that commit.**

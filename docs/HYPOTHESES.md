@@ -225,6 +225,65 @@ Seeds 3500 to 3519 (setting G, MLP) and 3600 to 3619 (setting C, CNN), paired wi
 
 ---
 
+## H18 (proposed with prereg-v7): on ResNet-class networks the selective pass (S30) saves FLOPs
+
+- **Origin:** C-39, C-43, C-46 (the CIFAR-10 results on networks of 54% to 66% accuracy). Written before any ResNet run.
+- **Statement:** With A1's hyperparameters, S30 needs fewer FLOPs than the baseline to reach the targets, on R-GN (H18a) and on R-BN (H18b).
+- **Metrics and rule:** S30 reaches both targets in at least 80% of 20 seeds and needs at least 15% fewer FLOPs than both the pooled A and A1, 99.2% paired-bootstrap intervals excluding zero, at both targets; refuted if the interval excludes every gain of 15%; otherwise inconclusive. H18b is read with H22.
+- **Expectation recorded before the runs:** supported: H18a 0.15, H18b 0.10.
+- **Limits stated in advance:** two ResNet-20 networks on CIFAR-10 only; FLOPs, not wall-clock; one tuning for each method arm. On R-BN the backward pass is approximate.
+- **Status:** not yet tested (design approved 2026-12-29, D-049; locked only by the tag `prereg-v7`)
+- **Linked findings:** none yet
+- **Paper sections:** `paper/tmlr/main.tex`, larger networks
+
+## H19 (proposed with prereg-v7): if S30 saves FLOPs, choosing rows by loss matters
+
+- **Origin:** C-39, C-43, C-46 (the CIFAR-10 results on networks of 54% to 66% accuracy). Written before any ResNet run.
+- **Statement:** On a network where H18 is supported, S30 saves FLOPs against random rows at the same kept fraction.
+- **Metrics and rule:** S30 needs at least 10% fewer FLOPs than R30 at both targets. Evaluated only if that network's H18 is supported; otherwise R30 against S30 is reported as final accuracy and is not a test.
+- **Expectation recorded before the runs:** follows H18.
+- **Limits stated in advance:** two ResNet-20 networks on CIFAR-10 only; FLOPs, not wall-clock; one tuning for each method arm.
+- **Status:** not yet tested (design approved 2026-12-29, D-049; locked only by the tag `prereg-v7`)
+- **Linked findings:** none yet
+- **Paper sections:** `paper/tmlr/main.tex`, larger networks
+
+## H20 (proposed with prereg-v7): tuned Selective-Backprop saves FLOPs on ResNet-class networks
+
+- **Origin:** C-39, C-43, C-46 (the CIFAR-10 results on networks of 54% to 66% accuracy). Written before any ResNet run.
+- **Statement:** SBT2 (beta 2) needs fewer FLOPs than the baseline, on R-GN (H20a) and R-BN (H20b).
+- **Metrics and rule:** As H18 against the pooled A only (15%, reach 80%, 99.2% intervals), every selection pass charged. SBT1 is reported and is not decisive.
+- **Expectation recorded before the runs:** supported: H20a 0.15, H20b 0.10.
+- **Limits stated in advance:** two ResNet-20 networks on CIFAR-10 only; FLOPs, not wall-clock; one tuning for each method arm.
+- **Status:** not yet tested (design approved 2026-12-29, D-049; locked only by the tag `prereg-v7`)
+- **Linked findings:** none yet
+- **Paper sections:** `paper/tmlr/main.tex`, larger networks
+
+## H21 (withdrawn before the lock, 2026-12-29)
+
+- Deep supervision on ResNet-class networks. Proposed in the prereg-v7 draft; removed because the paper this plan serves covers selective backward passes only (D-049). No run was made. The number is not reused.
+
+## H22 (proposed with prereg-v7): the approximate BatchNorm backward does not change what R-BN learns (verification)
+
+- **Origin:** C-39, C-43, C-46 (the CIFAR-10 results on networks of 54% to 66% accuracy). Written before any ResNet run.
+- **Statement:** Ac ends at the same accuracy as A1.
+- **Metrics and rule:** Ac minus A1 in final validation accuracy has a paired interval inside [-0.5, +0.5] points. If not, S30, S30T and R30 on R-BN are reported as confounded by the approximation.
+- **Expectation recorded before the runs:** supported: 0.6.
+- **Limits stated in advance:** R-BN only.
+- **Status:** not yet tested (design approved 2026-12-29, D-049; locked only by the tag `prereg-v7`)
+- **Linked findings:** none yet
+- **Paper sections:** `paper/tmlr/main.tex`, larger networks
+
+## H23 (proposed with prereg-v7): with its own tuning the selective pass saves FLOPs on ResNet-class networks
+
+- **Origin:** C-39, C-43, C-46 (the CIFAR-10 results on networks of 54% to 66% accuracy). Written before any ResNet run. Added so that a failure of S30 cannot be put down to inherited hyperparameters.
+- **Statement:** S30T needs fewer FLOPs than the baseline, on R-GN (H23a) and R-BN (H23b).
+- **Metrics and rule:** As H20: at least 15% fewer FLOPs than the pooled A at both targets, reach 80%, 99.2% intervals. H23b is read with H22.
+- **Expectation recorded before the runs:** supported: H23a 0.20, H23b 0.15 (proposed values; the researcher may change them before the tag).
+- **Limits stated in advance:** two ResNet-20 networks on CIFAR-10 only; FLOPs, not wall-clock; one tuning for each method arm.
+- **Status:** not yet tested (design approved 2026-12-29, D-049; locked only by the tag `prereg-v7`)
+- **Linked findings:** none yet
+- **Paper sections:** `paper/tmlr/main.tex`, larger networks
+
 ## Hypothesis template (for new entries)
 
 ```

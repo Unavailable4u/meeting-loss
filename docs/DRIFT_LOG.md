@@ -387,3 +387,11 @@ Every time the work moves away from what the plan, hypotheses, or paper say, rec
 - Decision recorded: D-049 (proposed)
 - Docs updated: [x] PLAN  [ ] HYPOTHESES (after approval)  [ ] METHOD  [ ] FINDINGS  [ ] LITERATURE  [ ] RISKS  [ ] CLAIMS  [ ] PAPER_DRAFT  [x] DECISIONS (D-049)  [ ] EXPERIMENT_LOG  [ ] CLAUDE
 - Experiments invalidated or needing rerun: none.
+
+## DR-047: prereg-v7 design approved with changes (D-049); H18 to H20, H22, H23 added, H21 withdrawn
+- Date: 2026-12-29
+- Trigger: a hypothesis added and a proposed one withdrawn, a tuned arm added, test-set evaluation planned.
+- What changed: docs and paper only. Before: a draft with deep supervision (H21), no tuned top-30% arm, no test-set claim, about 1,220 runs. After: `docs/notes/prereg-v7.md` section 12, about 940 runs. No code, config or result changed. Nothing is locked.
+- Decision recorded: D-049 (accepted)
+- Docs updated: [x] PLAN  [x] HYPOTHESES  [ ] METHOD (with the code)  [ ] FINDINGS  [ ] LITERATURE  [ ] RISKS  [ ] CLAIMS  [ ] PAPER_DRAFT  [x] DECISIONS  [ ] EXPERIMENT_LOG (no runs)  [ ] CLAUDE  [x] paper/tmlr
+- Experiments invalidated or needing rerun: none.
