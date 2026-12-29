@@ -1,0 +1,317 @@
+\documentclass[10pt]{article}
+\usepackage{tmlr} % anonymous submission mode (default)
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,booktabs,graphicx,xcolor,url,hyperref}
+\graphicspath{{../../report/figures/}}
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+\newcommand{\tbr}{\textcolor{red}{--}}
+
+\title{When Does Training on Only the Hardest Examples Save Compute?\\
+A Controlled Study of Selective Backward Passes}
+\author{\name Anonymous Authors}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Forwarding a whole mini-batch and back-propagating only its highest-loss examples is a simple and well-known way to reduce training cost.
+We measure what it saves, counted in floating-point operations (FLOPs) to a target validation accuracy, against tuned baselines and a random-selection control.
+On MNIST and Fashion-MNIST, pre-registered tests show savings of 32--49\% against the tuned baseline of the same architecture, although against a tuned shallower network on Fashion-MNIST the saving is only 4--6\%.
+On small CIFAR-10 networks (54--66\% accuracy), exploratory experiments show the opposite: keeping the highest-loss 30\% ends 16--21 accuracy points \emph{below} keeping a random 30\%.
+We also find that counted savings need not become time savings: on an MLP trained on MNIST, 33--47\% fewer FLOPs corresponded to 2--11\% less measured CPU time, with no interval excluding zero.
+\todo{One or two sentences with the ResNet and GPU-timing results. Write them only after the runs.}
+\end{abstract}
+
+\section{Introduction}
+The backward pass is more expensive than the forward pass, and many examples in a mini-batch already have low loss.
+This motivates forwarding every example but back-propagating only a subset, usually those with high loss \citep{shrivastava2016ohem,loshchilov2016online,jiang2019selective}.
+Whether this helps in general is less clear: published work reports gains \citep{jiang2019selective}, degradation under noisy data \citep{hu2021loss}, and no consistent advantage over random selection \citep{balles2023negative}.
+
+We ask when a deterministic top-$k$ selective backward pass saves compute, under a protocol meant to make a false positive difficult.
+Every forward pass is charged, baselines are tuned with the same search budget as competing methods, comparisons use paired seeds, and a random-selection control separates the effect of \emph{which} examples are kept from \emph{how many}.
+The method is not new. Our contributions are empirical:
+\begin{itemize}
+\item a controlled confirmation, with rules fixed in advance, that the pass saves FLOPs on MNIST and Fashion-MNIST, together with the size of the saving against stronger references;
+\item evidence that on small CIFAR-10 networks highest-loss selection is far worse than random selection, with checks of several explanations;
+\item a measurement showing that a large FLOPs saving can mostly disappear in wall-clock time.
+\end{itemize}
+\todo{Add a fourth contribution if the model-size study supports one.}
+
+\section{Related work}
+Online hard example mining keeps high-loss region proposals in object detection \citep{shrivastava2016ohem}.
+\citet{loshchilov2016online} sample batches by recent loss rank and report speed-ups on MNIST.
+Ordered SGD updates on the top-$q$ losses of each mini-batch \citep{kawaguchi2020ordered}, and \citet{dong2021obftf} select a subset for the backward pass from cheap forward passes.
+Other work selects by gradient-norm bounds \citep{katharopoulos2018not} or by learnability \citep{mindermann2022prioritized}.
+
+The closest method is Selective-Backprop (SB) \citep{jiang2019selective}, which keeps an example with a probability that depends on the percentile of its loss among recent losses, and reports wall-clock speed-ups on deep image models.
+\citet{hu2021loss} find that loss-based acceleration degrades with corrupted data.
+\citet{balles2023negative} find that neither SB nor a gradient-matching variant consistently beats random selection (ResNet-18 on CIFAR-10 and CIFAR-100, among other settings), and \citet{hong2024divbs} and \citet{song2019carpe} also report mixed results for loss-based selection.
+We therefore do not claim that the lack of a benefit on CIFAR-10 is new.
+What differs in our small networks is its size: highest-loss selection falls far below random selection rather than tying with it.
+\citet{kaddour2023notrain} show that gains of efficient-training methods for language models can vanish against strong baselines, which motivates our reference points.
+
+\section{Method}
+\subsection{Selective backward pass}
+For a batch of $B$ examples the forward pass runs on all of them and yields every loss $\ell_i$.
+Let $S$ be the $k=\lceil \phi B\rceil$ examples with the largest loss.
+The update uses $g=\frac1B\sum_{i\in S}\nabla_\theta \ell_i$, computed from the stored activations, so no second forward pass is needed.
+Dividing by $B$, not $k$, makes $g$ the full-batch gradient minus the omitted contributions.
+Some variants use the full backward pass for the first $T_w$ updates (warm-up).
+The backward pass is written by hand for the networks used here and tested against automatic differentiation.
+The \emph{random control} keeps $k$ examples chosen uniformly.
+
+\subsection{Selective-Backprop reference}
+We re-implement SB following its released code: a history of the last 1{,}024 losses, keep probability equal to the loss percentile raised to the power $\beta$, an update once 128 kept examples have accumulated, a first epoch of ordinary training, and a second forward pass on kept examples.
+All forward passes are charged.
+We also report a \emph{cached} count that assumes the selection pass is reused.
+Unless stated, $\beta=2$.
+
+\subsection{Cost}
+We count the FLOPs of matrix multiplications and convolutions (a multiply--add counts as two).
+Elementwise operations, the top-$k$, indexing and the optimiser update are not counted, which is why time is measured separately (Section~\ref{sec:time}).
+For our MNIST MLP and $B=128$, the forward pass is 44.4\% of a full step, so no kept fraction can push the cost of a step below that.
+A step costs 0.613 of a full step at $\phi=0.3$ and 0.557 at $\phi=0.2$.
+
+\section{Experimental protocol}\label{sec:protocol}
+\paragraph{Networks and data.}
+The MNIST and Fashion-MNIST network is an MLP with layers 784--256--128--256--10, trained with AdamW, batch size 128, for at most 3{,}000 updates, with a fixed 55{,}000/5{,}000 training/validation split.
+A ten-layer MLP of width 128 trained with SGD with momentum is used as an additional MNIST setting.
+For CIFAR-10 (45{,}000/5{,}000) we use the same MLP on flattened pixels, and a plain three-layer CNN with 8, 16 and 32 channels followed by three linear layers (0.30M parameters, no normalisation, pooling or augmentation).
+
+\paragraph{Outcome.}
+The outcome is the FLOPs needed to reach two target validation accuracies, evaluated every 50 updates.
+A target counts as reached at the first of two consecutive evaluations at or above it.
+A run that misses is charged its whole cost.
+Targets are 0.970/0.975 (MNIST), 0.885/0.890 (Fashion-MNIST), 0.95/0.97 (deep MLP), 0.530/0.535 (CIFAR-10 MLP) and 0.630/0.635 (CIFAR-10 CNN).
+The test set has not been used.
+\todo{Report test accuracy for the final configurations, with the rule fixed before looking.}
+
+\paragraph{Tuning.}
+A tuning is a random search of 25 trials on two selection seeds over learning rate, weight decay, activation (ReLU or $\tanh$) and schedule (constant or cosine).
+Selective arms use the baseline's hyper-parameters unless stated; this gives them no tuning advantage on the method side.
+
+\paragraph{Statistics and pre-registration.}
+We report the relative change of mean cost over paired seeds with percentile bootstrap intervals.
+Three confirmatory tests fixed hypotheses, margins, seeds and analysis code in version control before the runs.
+A saving is \emph{supported} if the estimate is at least the margin and the interval excludes zero, \emph{refuted} if the interval excludes a saving of the margin, and \emph{inconclusive} otherwise.
+Intervals are 97.5\% in Test~1 and 98.3\% in Tests~2 and~3.
+Everything else is labelled \emph{exploratory}.
+These tests were part of a larger project that also tested auxiliary training losses; those hypotheses are outside the scope of this paper and are reported separately.
+Deviations are listed in Appendix~\ref{app:deviations}.
+
+\section{Results}
+\subsection{MNIST (confirmatory)}
+Test~1 (20 seeds) compared the pass at $\phi=0.3$, $T_w=100$ (\textbf{Top-30}) with the tuned baseline and with a separately tuned batch-48 baseline, which has a similar number of back-propagated examples per step.
+Test~2 (20 new seeds) compared a variant with $\phi=0.2$ and no warm-up (\textbf{Top-20}), found by exploratory search, with the baseline, with Top-30 and with a tuned SB.
+Table~\ref{tab:mnist} shows both.
+
+\begin{table}[t]
+\centering\small
+\caption{MNIST: GFLOPs to target and change against the tuned baseline, 20 paired seeds per test. Intervals are 97.5\% (Test~1) and 98.3\% (Test~2). Final accuracy is the mean of the last five validation evaluations.}
+\label{tab:mnist}
+\begin{tabular}{@{}l rl rl c@{}}
+\toprule
+ & \multicolumn{2}{c}{target 0.970} & \multicolumn{2}{c}{target 0.975} & final\\
+Method & GFLOPs & change (\%) & GFLOPs & change (\%) & acc.\ (\%)\\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Test 1}}\\
+Baseline & 147.7 & & 219.4 & & 98.00\\
+Baseline, batch 48 (tuned) & 137.4 & $-7.0$ [$-13.7$, $+0.2$] & 209.3 & $-4.6$ [$-11.9$, $+3.6$] & 98.03\\
+Top-30 & 95.9 & $-35.1$ [$-38.6$, $-31.5$] & 135.1 & $-38.4$ [$-41.2$, $-35.6$] & 98.05\\
+Random-30 & 186.4 & $+26.2$ [$+19.0$, $+34.3$] & 251.1 & $+14.4$ [$+8.3$, $+21.4$] & 97.57\\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Test 2}}\\
+Baseline & 145.8 & & 222.5 & & 98.03\\
+SB (tuned) & 140.3 & $-3.7$ [$-12.9$, $+6.6$] & 245.4 & $+10.3$ [$+1.6$, $+19.7$] & 98.06\\
+Top-30 & 96.6 & $-33.7$ [$-38.3$, $-28.5$] & 140.8 & $-36.7$ [$-39.7$, $-34.0$] & 98.01\\
+Top-20 & 75.1 & $-48.5$ [$-52.1$, $-44.2$] & 114.0 & $-48.8$ [$-53.4$, $-43.8$] & 98.01\\
+Random-20 & 192.7 & $+32.2$ [$+23.3$, $+42.5$] & 256.8 & $+15.4$ [$+7.6$, $+23.4$]$^\dagger$ & 97.31\\
+\bottomrule
+\end{tabular}\\[2pt]
+{\footnotesize $^\dagger$17 of 20 runs missed the target and were charged the whole run.}
+\end{table}
+
+Top-30 passed both hypotheses of Test~1: it needed 35--38\% fewer FLOPs than the baseline and 30--36\% fewer than the batch-48 baseline.
+Top-20 passed all three of Test~2, including 47\% and 54\% fewer FLOPs than the tuned SB at the two targets.
+Its final accuracy differed from the baseline's by $-0.02$ points (95\% interval $[-0.07,+0.03]$; computed after the tests, not a pre-registered criterion).
+
+The advantage over SB is largely an accounting effect.
+SB needed fewer updates (632 and 922, against 940 and 1{,}435 for the baseline), but pays selection passes for them.
+Under the cached count SB is 13\% and 5\% cheaper than the baseline, and Top-20 remains 41\% and 46\% cheaper than that.
+We fixed $\beta$, the history length and priming without tuning them.
+
+\paragraph{How much can tuning alone move the result?}
+Independent re-tunings of the same baseline differed from the first by up to $+34\%$ on one set of seeds.
+In Tests~1 and~2 the best re-tuning was only 2--6\% cheaper than the reference tuning, far below the savings above.
+
+\subsection{Fashion-MNIST (confirmatory) and a deep MLP (exploratory)}
+On Fashion-MNIST, $\phi=0.2$ did not transfer: it reached the higher target in 4 of 20 runs and ended 0.8 points below the baseline.
+Test~3 (20 seeds) used $\phi=0.3$ without warm-up, a choice made from exploratory runs, and added a tuned shallow network as a reference (Table~\ref{tab:fmnist}).
+
+\begin{table}[t]
+\centering\small
+\caption{Fashion-MNIST, Test~3: 20 paired seeds, 98.3\% intervals; all listed methods reached both targets in all runs.}
+\label{tab:fmnist}
+\begin{tabular}{@{}l rl rl c@{}}
+\toprule
+ & \multicolumn{2}{c}{target 0.885} & \multicolumn{2}{c}{target 0.890} & final\\
+Method & GFLOPs & change (\%) & GFLOPs & change (\%) & acc.\ (\%)\\
+\midrule
+Baseline & 230.6 & & 300.8 & & 89.62\\
+Top-30, no warm-up & 156.4 & $-32.2$ [$-36.2$, $-27.3$] & 188.5 & $-37.3$ [$-41.5$, $-33.0$] & 89.61\\
+Shallow network (tuned) & 162.3 & $-29.6$ [$-33.1$, $-25.7$] & 200.8 & $-33.2$ [$-37.3$, $-29.0$] & 89.65\\
+SB (tuned) & 303.0 & $+31.4$ [$+20.1$, $+42.9$] & 393.5 & $+30.8$ [$+21.3$, $+40.5$] & 90.06\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Against the shallow network the saving was 3.6\% ($[-7.8,+1.2]$) and 6.1\% ($[-9.3,-2.0]$), so the pre-registered 10\% saving over it was refuted.
+A smaller network is therefore a strong competitor on this dataset.
+SB reached the highest final accuracy, at a higher cost to these targets.
+
+On the ten-layer MLP with SGD (10 seeds, one tuning per method, exploratory), the pass at $\phi=0.3$ with its own tuning needed 42.8\% ($[-45.7,-39.3]$) and 47.3\% ($[-49.6,-44.7]$) fewer FLOPs than the baseline.
+
+\subsection{CIFAR-10: highest-loss selection is worse than random (exploratory)}\label{sec:cifar}
+On both small CIFAR-10 networks, accuracy under highest-loss selection falls as fewer examples are kept, and keeping the top 30\% or 50\% reached neither target in any of 10 seeds (Table~\ref{tab:cifar}, Figure~\ref{fig:cifar}).
+At the same $\phi=0.3$, random selection ended 15.8 points (95\% interval $[14.6,16.9]$) above highest-loss selection on the MLP and 20.8 points ($[19.3,22.5]$) above it on the CNN.
+Random selection did not save compute either: it also missed the targets.
+
+\begin{table}[t]
+\centering\small
+\caption{Final validation accuracy (\%) on CIFAR-10, 10 seeds. Methods use the baseline's hyper-parameters unless marked ``tuned''; no warm-up unless stated.}
+\label{tab:cifar}
+\begin{tabular}{@{}l cc@{}}
+\toprule
+Method & MLP on pixels & small CNN\\
+\midrule
+Full backward pass & 53.9 & 63.3\\
+Highest-loss 70\% & 52.3 & \\
+Highest-loss 50\% & 47.6 & 54.7\\
+Highest-loss 30\% & 34.3 & 39.3\\
+Highest-loss 30\%, 100-step warm-up & 41.8 & \\
+Highest-loss 30\% (tuned) & 45.2 & \\
+Highest-loss 20\% & 10.1 & \\
+Random 30\% & 50.1 & 60.2\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_set_cifar_selective}
+\caption{Final validation accuracy against the kept fraction on (a) the MLP and (b) the CNN. Squares are random selection at the same cost.}
+\label{fig:cifar}
+\end{figure}
+
+We checked four explanations. Each check is limited, and none establishes a mechanism.
+
+\paragraph{The selection rule.}
+SB's probabilistic rule with $\beta=1$ (half of the examples) and its own tuning reached both targets in 8 of 10 runs on the CNN, with final accuracy similar to the baseline, but needed 81\% ($[42,128]$) and 78\% ($[50,114]$) more FLOPs.
+With $\beta=2$ no run reached the targets within 3{,}000 updates, including a post-hoc run of the best tuning trial (one of ten runs reached the lower target).
+With the baseline's hyper-parameters and $\beta=2$ (4 seeds, not the same seeds as Table~\ref{tab:cifar}), SB ended at 60.5\%, well above the 39.3\% of the top-30\% rule. On the MLP, however, tuned SB with $\beta=2$ ended at 28.6\%. The deterministic rule may explain part of the collapse on the CNN, but the probabilistic rule produced no saving.
+
+\paragraph{Capacity to fit the training set.}
+A wider CNN (16 channels; 4 seeds) fits 92\% of a training subset by the end of the baseline run.
+Highest-loss selection still ended at 16.9\% without warm-up and 54.7\% with it (post hoc), against 62.4\% for random selection and 65.6\% for the baseline.
+Fit was measured only at the end of training, so this does not rule out an effect of fit early on.
+
+\paragraph{Label noise.}
+Flipping 20\% of MNIST training labels (4 seeds) turned a 30.7\% saving at target 0.95 into an 81.1\% extra cost, but final accuracy was only 0.4 points below random selection, far from the CIFAR-10 gap.
+
+\paragraph{Which examples are selected.}
+We stored per-example losses of the CNN baseline (10 seeds).
+The highest-loss 30\% was only partly the same across seeds (Jaccard index 0.35 at step 3{,}000).
+With 10\% of labels deliberately flipped, this set contained 80\% of the flipped examples, so loss does find such noise.
+In the clean data, however, the median loss within the set was 0.65, against 2.19 for a flipped example.
+Noise on the scale of a 10\% label flip is thus an unlikely cause; rarer or instance-dependent noise is not excluded.
+
+\subsection{Counted FLOPs and measured time (exploratory)}\label{sec:time}
+We timed whole MNIST runs one at a time on one CPU core (10 paired seeds), both with the data loader and with images already in memory (Table~\ref{tab:time}).
+
+\begin{table}[t]
+\centering\small
+\caption{Change against the baseline (\%) to targets 0.970 / 0.975, CPU, 10 seeds. No time interval excludes zero for the top-$k$ methods.}
+\label{tab:time}
+\begin{tabular}{@{}l c c c@{}}
+\toprule
+Method & FLOPs & time, with loader & time, images in memory\\
+\midrule
+Top-30 & $-33.3$ / $-35.6$ & $-1.6$ / $-1.7$ & $-5.7$ / $-8.1$\\
+Top-20 & $-46.4$ / $-47.0$ & $-6.7$ / $-4.5$ & $-10.5$ / $-7.7$\\
+SB (tuned) & $-4.4$ / $+1.2$ & $+2.1$ / $+12.3$ & $-7.4$ / $-1.6$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A likely reason is that for this small model fixed per-update costs dominate the matrix products, but we did not test this.
+The intervals are 10--25 points wide, so a time saving of 10--20\% for Top-20 is not excluded.
+
+\section{Larger networks and GPU time}\label{sec:resnet}
+\todo{This whole section is a plan. Replace it with results after the runs, and lock the confirmatory part before any tuning run.}
+
+\paragraph{Question.} Does highest-loss selection still fail, tie with random selection, or save compute on networks reaching at least 85\% on CIFAR-10?
+
+\paragraph{Planned design.}
+Two ResNet-20-style networks (about 0.27M parameters), one with GroupNorm, where a backward pass on a subset is exact, and one with BatchNorm, where it is an approximation with batch statistics held constant.
+Random crop and flip; AdamW; three independent baseline tunings; top-30\%, random-30\% and SB ($\beta=1,2$) arms; 20 paired seeds; 15\% margin.
+For BatchNorm, an extra arm applies the approximate backward pass to all examples to isolate the cost of the approximation.
+The horizon and targets come from a baseline-only pilot.
+Test accuracy is reported.
+
+\begin{table}[t]
+\centering\small
+\caption{\todo{To be filled. No result exists yet.}}
+\begin{tabular}{@{}l cccc@{}}
+\toprule
+ & \multicolumn{2}{c}{GroupNorm} & \multicolumn{2}{c}{BatchNorm}\\
+Method & FLOPs change & test acc. & FLOPs change & test acc.\\
+\midrule
+Full backward pass & \tbr & \tbr & \tbr & \tbr\\
+Highest-loss 30\% & \tbr & \tbr & \tbr & \tbr\\
+Random 30\% & \tbr & \tbr & \tbr & \tbr\\
+SB, $\beta=1$ & \tbr & \tbr & \tbr & \tbr\\
+SB, $\beta=2$ & \tbr & \tbr & \tbr & \tbr\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Model-size ladder (exploratory).}
+\todo{Proposed: compare highest-loss and random selection on the existing CNN, a ResNet-8, the ResNet-20 and a wider ResNet-20, to locate where the gap closes. Figure: gap in test accuracy against baseline accuracy.}
+
+\paragraph{GPU timing.}
+\todo{Time to target for the same arms on one GPU, run one at a time, with device synchronisation around timed regions. Report time per update and time to target with paired intervals.}
+
+\section{Limitations and conclusion}
+All completed experiments use small networks, short horizons, one validation split that also served for tuning and targets, and no test set.
+The CIFAR-10 findings are exploratory and concern weak networks.
+The selective arms other than a few noted ones were not separately tuned, which matters most where they fail.
+Comparisons with SB concern our re-implementation, under FLOP counting, not its published wall-clock results.
+FLOPs omit real costs, and our time measurement covers one CPU and one network.
+
+Within these limits, back-propagating only high-loss examples saved substantial counted compute on two easy image datasets and was actively harmful on small CIFAR-10 networks.
+We recommend that studies of example selection include a random-selection control, a stronger reference than the same-size baseline, and measured time.
+\todo{Revise after Section~\ref{sec:resnet}.}
+
+\subsubsection*{Use of AI tools}
+AI assistants wrote code, analysis scripts and drafts of experimental decisions, and helped draft this manuscript. The authors reviewed them and take full responsibility for the content.
+\todo{Each author: confirm that this is true, after checking it, and edit it to say exactly what was done.}
+
+\bibliography{references}
+\bibliographystyle{tmlr}
+
+\appendix
+\section{Deviations and post-hoc choices}\label{app:deviations}
+\begin{itemize}
+\item The target-crossing rule was changed from first crossing to two consecutive evaluations after the first tuning results had been seen, but before the first pre-registration and any final run.
+\item The rule that a saving must exceed the largest improvement from re-tuning the baseline (Tests~1 and~2) was chosen after seeing that one re-tuning was much worse than the first.
+\item Top-20 and the Fashion-MNIST setting $\phi=0.3$ were selected by exploratory search on the same datasets, then tested on new seeds.
+\item Pre-registration here means a tagged commit in version control, not an external registry.
+\item The CIFAR-10 capacity, noise, selection-rule and per-example checks, and all timing, are exploratory.
+\end{itemize}
+
+\section{Selected hyper-parameters}
+All listed configurations use ReLU. All but the last use a cosine schedule. MNIST reference baseline: learning rate $1.30\times10^{-3}$, weight decay $1.31\times10^{-4}$. MNIST SB: $1.43\times10^{-3}$, $1.7\times10^{-6}$. Fashion-MNIST baseline: $8.56\times10^{-4}$, $1.12\times10^{-5}$. CIFAR-10 MLP baseline: $1.39\times10^{-3}$, $3.54\times10^{-3}$. The CIFAR-10 CNN baseline uses a constant schedule, $2.53\times10^{-3}$ and $1.99\times10^{-3}$.
+\todo{Add the remaining tuned configurations, or include them in the anonymised supplement.}
+
+\end{document}
